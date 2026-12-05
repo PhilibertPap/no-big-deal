@@ -28,6 +28,9 @@
   --viz-empty: #292c3e; --viz-choked: #2b4f8c; --viz-accepted: #4a8ff5; --viz-rejected: #a8c7ff;
   --viz-line: #eceef6; --viz-grid: #33364a; --viz-surface: #15161f;
   --viz-ink-rejected: #15161f; --viz-ink-accepted: #ffffff; --viz-ink-choked: #ffffff;
+  /* one colour per section: Story, Side quests, Journal, Team (+ side quests card back) */
+  --sec-story: #eaae2f; --sec-side: #4a8ff5; --sec-journal: #f05a8c; --sec-team: #4fb47e;
+  --side-back: #4a8ff5; --side-back-line: rgba(21,22,31,0.35); --side-back-fg: #15161f;
   --display: "Archivo Black", "Instrument Sans", system-ui, sans-serif; --display-weight: 400;
 }
 [data-theme="passport"] {
@@ -45,6 +48,8 @@
   --viz-empty: #d9d5ca; --viz-choked: #b3c2ef; --viz-accepted: #2b4acb; --viz-rejected: #0f2380;
   --viz-line: #1d1d1f; --viz-grid: #cfcabe; --viz-surface: #efede6;
   --viz-ink-rejected: #ffffff; --viz-ink-accepted: #ffffff; --viz-ink-choked: #1d1d1f;
+  --sec-story: #2b4acb; --sec-side: #12814a; --sec-journal: #c8102e; --sec-team: #a46f00;
+  --side-back: #12814a; --side-back-line: rgba(255,255,255,0.55); --side-back-fg: #ffffff;
   --display: "Archivo Black", "Instrument Sans", system-ui, sans-serif; --display-weight: 400;
 }
 [data-theme="felt"] {
@@ -62,6 +67,8 @@
   --viz-empty: #275a48; --viz-choked: #6f5a1d; --viz-accepted: #f2c14e; --viz-rejected: #fff1c7;
   --viz-line: #f3efe3; --viz-grid: #2b5a49; --viz-surface: #16382c;
   --viz-ink-rejected: #1a1508; --viz-ink-accepted: #1a1508; --viz-ink-choked: #f3efe3;
+  --sec-story: #f2c14e; --sec-side: #7db8f0; --sec-journal: #f08a8a; --sec-team: #9ad6b0;
+  --side-back: #1d3f78; --side-back-line: rgba(125,184,240,0.85); --side-back-fg: #cfe3fa;
   --display: "Archivo Black", "Instrument Sans", system-ui, sans-serif; --display-weight: 400;
 }
 [data-theme="matrix"] {
@@ -79,6 +86,8 @@
   --viz-empty: #1b1b1b; --viz-choked: #5c1010; --viz-accepted: #ff2d2d; --viz-rejected: #ffffff;
   --viz-line: #ffffff; --viz-grid: #262626; --viz-surface: #000000;
   --viz-ink-rejected: #000000; --viz-ink-accepted: #000000; --viz-ink-choked: #ffffff;
+  --sec-story: #ff2d2d; --sec-side: #ffffff; --sec-journal: #ff2d2d; --sec-team: #ffffff;
+  --side-back: #141414; --side-back-line: rgba(255,255,255,0.85); --side-back-fg: #ffffff;
   --display: "Doto", ui-monospace, monospace; --display-weight: 900;
 }
 :root {
@@ -775,3 +784,13 @@ h1.story-day { font-family: var(--display); font-weight: var(--display-weight); 
 .post-card-title { font-size: 0.72rem; font-weight: 700; line-height: 1.15; margin-top: 0.15rem; }
 .post-card-stamp { margin-top: auto; }
 .post-card-more { position: absolute; right: 4px; top: 8px; font-size: 0.6rem; color: var(--paper-muted); }
+
+/* section colours (body data-tab), so Story and Side quests never look the same */
+body[data-tab="today"] { --accent: var(--sec-story); }
+body[data-tab="play"] { --accent: var(--sec-side); --card-back: var(--side-back); --card-back-line: var(--side-back-line); --card-back-fg: var(--side-back-fg); }
+body[data-tab="journal"] { --accent: var(--sec-journal); }
+body[data-tab="team"] { --accent: var(--sec-team); }
+nav.tabbar a[href="#today"] { --accent: var(--sec-story); }
+nav.tabbar a[href="#play"] { --accent: var(--sec-side); }
+nav.tabbar a[href="#journal"] { --accent: var(--sec-journal); }
+nav.tabbar a[href="#team"] { --accent: var(--sec-team); }
