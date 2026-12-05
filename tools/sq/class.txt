@@ -1,0 +1,123 @@
+# Class, lecture hall, tutorials, campus
+1 | Today's room | Ask someone near the entrance if this is the right room for your class.
+1 | The slides | Ask the person next to you if the slides are online somewhere.
+1 | Deadline check | Ask a classmate when the next deadline is.
+1 | Borrow a sheet | Ask someone for a sheet of paper.
+1 | Missed it | Ask the person next to you what the lecturer just said.
+1 | Is it taken? | Ask if the seat next to someone is taken, and sit there.
+1 | Good morning | Say good morning to the person next to you before class starts.
+1 | Which page? | Ask the person next to you which page or slide you're on.
+1 | Recorded? | Ask someone if the lecture is recorded.
+1 | The socket | Ask someone near a socket if you can plug your charger in.
+1 | Window | Ask the people around you if they mind opening or closing the window.
+1 | Course code | Ask someone the course code or the lecturer's name.
+2 | Which exercise? | Ask a classmate which exercises are due for next time.
+2 | How did it go? | After an exam or a quiz, ask someone how it went for them.
+2 | Compare one point | Ask someone if you can compare your notes on one point you're unsure about.
+2 | The hard part | Ask a classmate which part of the course they find hardest.
+2 | Which elective? | Ask a classmate which courses they'd recommend for next term.
+2 | Machine queue | In the queue for the coffee machine, ask the person next to you how their day's going.
+2 | Old exams | Ask a classmate if they know where to find old exams.
+2 | One question after | Go to the lecturer after class and ask one question about the course.
+2 | Office hours | Ask the lecturer or the assistant when you can come with questions.
+2 | New face | Say hi to someone you've never talked to in this class and ask their name.
+2 | Group chat | Ask if there's a group chat for the class, and ask to be added.
+2 | Out loud | Ask a question out loud during class.
+2 | The textbook | Ask a classmate which book or resource they use for this course.
+2 | Pair up | In a lab or a tutorial, ask the person next to you to work as a pair today.
+2 | How do you take notes? | Ask a classmate how they take notes for this course.
+2 | The year above | Ask a student from the year above what this course was like for them.
+2 | Their weekend | On Monday, ask a classmate how their weekend was, then one more question.
+2 | Where do you study? | Ask a classmate where they usually study.
+2 | The assistant | Ask the teaching assistant a question about an exercise during the tutorial.
+2 | Thanks | After a good class, thank the lecturer on your way out.
+2 | The quiet one | Say hi to someone who usually sits alone, and ask how they find the course.
+3 | Study session | Propose to a classmate to go through the exercises together before the deadline.
+3 | Explain it to me | Ask a classmate who seems to get it to explain one point to you after class.
+3 | I'll explain | Offer to explain a point you understand to a classmate who seems stuck.
+3 | Lunch after | Ask a classmate you barely know if they want to grab lunch after class.
+3T | Walk out together | Walk out with a classmate after class and keep the chat going all the way to the exit.
+3 | Why this program? | Ask a classmate why they chose this program, and listen to the whole answer.
+3 | Answer first | Answer a question the lecturer asks the room, before anyone else does.
+3 | Disagree, politely | Politely disagree with a point in class, out loud, and give your reason.
+3 | What worked | After class, tell the lecturer one specific thing that worked well in today's session.
+3 | Project partner | Ask someone you don't know well to be your partner for the next project.
+3 | Say it differently | Ask the lecturer to explain a point again in a different way.
+3T | The whole break | Keep a conversation going with a classmate for the whole break.
+3 | Mock exam | Propose to two classmates to do an old exam together, timed.
+3 | Where are you from? | Ask a classmate where they're from and what brought them here.
+3 | Their internship | Ask a student from the year above about their internship or their plans.
+3 | Spot the mistake | Politely point out a mistake on the board or the slides.
+3 | The why | Ask the lecturer why something works the way it does, not just how.
+3 | Share your notes | Offer your notes to a classmate who missed a class.
+3 | Ask the group | Ask a group of classmates what they thought of today's class.
+3 | New seat | Sit somewhere you never sit, next to people you don't know, and say hi.
+4 | The announcement | Ask the lecturer for 30 seconds at the end to announce a study group, and do it.
+4 | Help on research | Ask a lecturer if there's a way to help on their research or a project.
+4 | Your grade | Ask a teacher to look again at a grade, with real arguments.
+4 | A few more days | Ask for a few more days on an assignment, with an honest reason.
+4 | Speak first | In a group project meeting, speak first and propose a plan.
+4 | Join their table | At lunch, ask a group of classmates you don't know if you can sit with them.
+4 | Present it | Volunteer to present your group's work.
+4 | Ten minutes of advice | Ask a lecturer for ten minutes to get advice on your studies or your career.
+4 | Raise the problem | Bring up a problem with the course to the student rep or the lecturer, with a suggestion.
+4 | End-of-week drink | Propose to a few classmates to get a drink after the last class of the week.
+4 | Ask the room | At the start of class, ask the room if anyone wants to join a study group.
+5 | Teach a point | Ask the lecturer if you can present one point to the class next session.
+5 | Start a club | Propose a study group or a club on something you like, and find two people to join.
+5 | The reference | Ask a teacher who knows your work for a recommendation letter or a reference.
+5 | Organise the revision | Organise a revision session for the class: a room, a time, a message to everyone.
+5 | Sit in | Ask a teacher if you can sit in on one of their other courses.
+2C | Pen, please | Ask someone you find attractive to lend you a pen. Give it back with a thank-you.
+2C | What did I miss? | Ask someone you find attractive what the lecturer just said.
+2C | Free seat | Ask someone you find attractive if the seat next to them is free, and sit there.
+3C | Compare notes | After class, ask someone you find attractive to compare notes on one point.
+3C | How was the exam? | After an exam, ask someone you find attractive how it went for them.
+3C | Which elective? | Ask someone you find attractive which courses they'd recommend for next term.
+4C | Study together | Propose to someone you find attractive to go through the exercises together.
+4CT | Out the door | Walk out with someone you find attractive after class and keep talking to the exit.
+4C | Coffee after class | Ask someone you find attractive from your class to grab a coffee right after.
+5C | Stay in touch | After a good chat with someone you find attractive from class, ask for their number or Instagram.
+2D | Two questions | In the same class, each of you asks the lecturer one question out loud.
+2D | Two new names | At the break, each of you learns the name of a classmate you've never talked to. Compare.
+3D | Cross intro | Your friend introduces you to a classmate they know and you don't. Then swap.
+3D | Four at lunch | Together, ask two classmates you barely know to have lunch with you.
+4D | Bigger table | Together, ask a group of classmates if you can join their lunch table.
+4D | The study group | Together, start a study group: each of you brings one person you don't know well.
+# --- campus life: canteen, hallways, offices, exams
+1 | Canteen menu | Ask someone in the canteen queue what's good today.
+1 | Which building? | Ask a student which building a room or an office is in.
+1 | The exam room | Before an exam, ask someone where to sit or what you're allowed to bring.
+1 | Good luck | Before an exam, wish good luck to the person next to you.
+2 | The office | Go to the student office with a real question instead of emailing.
+2 | International office | Ask the international office about exchange options or events.
+2 | Campus event | Ask a student handing out flyers what the event is about.
+2 | Canteen table | In the canteen, ask a table of students if you can sit with them.
+2 | After the exam | After an exam, ask a stranger from the room which question they found hardest.
+2 | The noticeboard | Ask someone looking at the noticeboard if they know a good student association.
+2 | The PhD student | Ask a PhD student or an assistant what their research is about.
+2 | Lost card | Ask security or the desk for help with your card or a lost item.
+3 | Student association | Go to a student association's stand or room and ask how to join.
+3 | The lab | Ask a researcher if you can visit their lab.
+3 | Course feedback | Tell a lecturer, by email or in person, one concrete thing that would help the class.
+3 | Year above | Ask a student from the year above for their advice on choosing courses.
+3 | Peer review | Ask a classmate to read your work and give you honest feedback.
+3T | Canteen lunch | Have lunch with someone you just met in the canteen and keep talking through the meal.
+4 | Exchange student | Introduce yourself to an exchange student and offer to show them around.
+4 | Join a team | Ask to join an existing project team or a student team (racing, robotics, sailing…).
+4 | Ask for the internship | Ask a lecturer or a researcher if they know of internships in your field.
+5 | Pitch it | Pitch a project idea to a lecturer or a student team and ask if they'd support it.
+3C | Canteen seat | In the canteen, ask someone you find attractive if you can sit with them.
+3C | Exam talk | After an exam, ask someone you find attractive how it went.
+4C | The event | Invite someone you find attractive from your program to a campus event.
+# --- batch 3
+1 | Bin or recycling | Ask someone where the recycling bins are on campus.
+2 | Shared doc | Propose to the people next to you to share notes in one document.
+2 | The coffee round | At the break, offer to get coffee for the two people next to you.
+2 | The quiet tutorial | In a quiet tutorial, ask the assistant a question everyone seems to have.
+3 | Present yourself | In a new class, introduce yourself to the three people around you.
+3 | Course rep | Volunteer to be the class representative, or ask what it involves.
+4 | The debate | Start a debate with classmates on a topic from the course, at lunch.
+2D | Side by side | Each of you asks the person next to you one question about the course. Compare answers.
+3D | The new pair | Each of you works with someone new in the next tutorial. Debrief after.
+4D | Lunch mix | Each of you invites one classmate to lunch, so four people meet.

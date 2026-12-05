@@ -1,0 +1,77 @@
+# Gym, sports club, pool, climbing, running
+1 | Is it free? | Ask if a machine or a bench is free.
+1 | Share it | Ask to share a machine between sets.
+1 | How many sets? | Ask someone how many sets they have left.
+1 | The weights | Ask someone to pass you a weight or a mat.
+1 | Locker room hello | Say hello to someone in the locker room.
+1 | The class | Ask someone if the class is about to start in this room.
+2 | Show me | Ask someone how a machine works.
+2 | Good form | Compliment someone's technique or progress.
+2 | Spot me | Ask someone to spot you on a set.
+2 | Which class? | Ask a regular which group class they'd recommend.
+2 | The coach | Ask a coach one question about your training.
+2 | Running route | Ask a runner about a good route around here.
+2 | Climbing beta | At a climbing gym, ask someone how they'd do a route.
+2 | Pool lane | At the pool, ask which lane is for your speed.
+2 | Their sport | Ask someone what they're training for.
+2 | Water | Ask the person next to you, after a hard set, how long they've been training.
+3 | Their program | Ask someone who looks experienced what their program is.
+3 | Form check | Ask a stranger to watch one set and correct your form.
+3 | Day pass | Ask the front desk for a free trial day for a friend.
+3 | Belay | At a climbing gym, ask someone if they want to climb together.
+3 | Train together | Ask someone to do a workout together next time.
+3T | After class chat | After a group class, keep a conversation going with someone for two minutes.
+3 | The regular | Introduce yourself to someone you see every time.
+3 | Run club | Join a running club's session, and talk to someone during it.
+3 | Pickup game | Ask people playing basketball or football if you can join the next game.
+4 | Free session | Ask a coach for a free ten-minute session.
+4 | Training partner | Ask someone to be your training partner for a month.
+4 | Better price | Ask for a better price on a membership, with your arguments ready.
+4 | Feedback to the coach | Tell the coach one thing you'd like in the class, kindly.
+4 | Help someone new | If you know the moves, offer to help someone new with their technique.
+5 | Organise | Propose a weekly session to people you've met at the gym.
+2C | Quick tip | Ask someone you find attractive for a tip on an exercise.
+3C | Is it free? | Ask someone you find attractive if they're using the machine, then chat between sets.
+3C | Spot please | Ask someone you find attractive to spot you.
+4C | Climb together | At a climbing gym, ask someone you find attractive if they want to climb together.
+5C | Smoothie after | Ask someone you find attractive if they want a smoothie or a coffee after the workout.
+3D | Partner set | Each of you asks a stranger to join you for one set.
+3D | Two coaches | Each of you asks a different coach for one tip. Compare.
+4D | Team up | Together, ask two people if they want to play doubles or a team game.
+# --- pool, climbing, running, team sports, yoga, outdoor sports
+1 | Pool time | Ask the lifeguard when the pool is least busy.
+1 | Mat | Ask the person next to you in a yoga class if they mind you putting your mat there.
+1 | Chalk | At a climbing gym, ask someone if you can use their chalk.
+1 | Changing room | Ask someone where the changing rooms or showers are.
+2 | Swim tip | Ask a good swimmer for one tip on your stroke.
+2 | Yoga teacher | After a yoga class, ask the teacher one question about a pose.
+2 | Race | Ask a runner which race they're training for.
+2 | The rules | At a team sport, ask a player to explain a rule you don't get.
+2 | Kit advice | Ask a regular which shoes or gear they'd recommend.
+2 | Team practice | Ask a club if you can try one practice for free.
+2 | Stretch | Ask someone stretching for a good stretch for a sore spot.
+2 | The fastest | Ask the fastest runner or swimmer how they train.
+3 | Climbing partner | Ask someone at the climbing gym if they want to try a route together.
+3 | Join the team | Ask a team after practice if they need players.
+3 | Running group | Ask a group of runners if you can join them for a lap.
+3 | Teach me | Ask someone to teach you a technique you don't know.
+3 | Gym regulars | Learn the names of two regulars and use them next time.
+3T | After the run | After a run or a game, talk with someone for ten minutes.
+4 | Lesson for free | Ask a coach or an instructor if you can try a lesson for free.
+4 | Captain | Ask the team captain how to get more playing time, or what to improve.
+4 | Compete | Sign up for a small race or a tournament, and ask someone to join you.
+4 | Team drink | Propose a drink to the team after practice.
+5 | Start a group | Start a weekly running or training group and invite people from the gym.
+2C | Chalk | Ask someone you find attractive at the climbing gym if you can use their chalk.
+3C | Rule question | At a team sport, ask someone you find attractive to explain a rule.
+4C | Run together | Ask someone you find attractive at your running club to run together next time.
+3D | Pair up | Together, ask two people if they want to play a doubles match.
+# --- batch 3
+1 | The bench | Ask someone if they're done with the bench.
+2 | The sauna | In the sauna or the changing room, make a remark and start a short chat.
+2 | The class after | After a group class, ask the person next to you if they come every week.
+3 | Partner exercise | In a class with partner exercises, pair up with someone new.
+3 | The tournament | Ask the staff if the club organises tournaments, and sign up.
+2D | Two tips | Each of you asks a different regular for one tip. Try both.
+3D | New partner | In a class, each of you pairs up with someone new instead of each other.
+4D | Join the game | Together, ask a group if you can join their game for one match.

@@ -1,0 +1,124 @@
+# Street, park, market square, outdoors
+1 | The way | Ask someone the way to a place nearby.
+1 | The time | Ask someone the time, phone in your pocket.
+1 | A good place to eat | Ask someone for a good place to eat nearby.
+1 | Your photo | Ask a stranger to take your photo.
+1 | Their photo | Offer to take a photo for a couple or a group taking a selfie.
+1 | Pet the dog | Ask someone if you can pet their dog.
+1 | Which bus? | Ask someone which bus or tram goes to a place.
+1 | Three hellos | Say hello to three people you pass, with eye contact.
+1 | Is it open? | Ask someone if a shop or a place nearby is open today.
+1 | Help with a bag | Offer to help someone carry something heavy up the stairs.
+1 | The dog's name | Ask a dog owner the dog's name.
+1 | The bench | Ask if you can sit on the other end of someone's bench.
+1 | Lighter | Ask someone if they have a lighter or the time.
+1 | Dropped it | If someone drops something, give it back and say a full sentence.
+2 | Local tip | Ask someone where they'd go for a coffee around here, then go there.
+2 | And is it good? | Ask the way to a place, then ask if they've been and what it's like.
+2 | The building | Ask a stranger if they know what a building or a monument next to you is.
+2 | The mural | Ask someone what they think of a mural or a shop window you're both looking at.
+2 | Five hellos | Say hello to five strangers you pass, out loud, with eye contact.
+2 | The best street | Ask a local which street or area you shouldn't miss.
+2 | Dog talk | Ask a dog owner how old the dog is, then one more question.
+2 | Market question | At a market, ask a seller how to cook something you don't know.
+2 | The runner | Ask someone running or cycling about a good route around here.
+2 | Lost tourist | Help a tourist who looks lost, before they ask.
+2 | Take two | Ask a stranger for a photo, take your phone back, look, and ask for another one.
+2 | Bike help | Ask a cyclist about their bike, or where they got it.
+2 | The event | Ask people gathered somewhere what's going on.
+2 | The street musician | Tell a street musician you liked their song, and ask what it was.
+2 | Weather small talk | Make a remark about the weather to someone waiting next to you.
+2 | Precise compliment | Compliment something precise someone chose (a jacket, a bag), then keep walking.
+3 | Five compliments | Give five sincere compliments to five strangers in thirty minutes.
+3 | Best advice | Ask a stranger for the best advice they ever got.
+3 | Walk me there | Ask for directions, then ask if they'd walk with you part of the way.
+3T | Bench talk | Sit near someone on a bench and start a conversation that lasts at least two minutes.
+3 | Their neighbourhood | Ask a local what's changed in the neighbourhood in recent years.
+3 | Join the queue chat | In a queue outside, start a conversation with the people around you.
+3 | The game | Ask people playing a game in a park (cards, chess, pétanque) if you can watch, then if you can play one round.
+3 | The photographer | Ask someone with a real camera what they're shooting.
+3 | Their painting | Ask someone drawing or painting outside what they're working on.
+3 | The market regular | Ask a market seller what they'd pick from their stall, and why.
+3 | Compliment + question | Compliment something someone chose, then ask where it's from.
+3 | Their city | Ask someone who isn't from here what they like about the city.
+3 | Out of nothing | Start a conversation with a stranger with no pretext.
+3 | Help, then talk | Help someone (directions, a bag, a photo), then keep the conversation going.
+4 | Walk together | Ask someone going your way if you can walk together for a bit.
+4 | Join the match | Ask a group playing football, frisbee or volleyball if you can join.
+4 | The busy one | Politely stop someone who looks busy to ask something real.
+4T | Five minutes | Keep a conversation with a stranger going for five minutes.
+4 | Picnic | Ask a group picnicking if you can sit with them for a few minutes.
+4 | Ask a group | Ask a group of four or more for a recommendation.
+5 | Lunch now | Ask a stranger you've just chatted with to grab lunch, now.
+5T | Ten minutes | Have a ten-minute conversation with a stranger in a park.
+5 | Ten in a day | Ten different strangers, ten real asks, in one day.
+1C | Which way? | Ask someone you find attractive the way somewhere.
+2C | Their dog | Ask someone you find attractive about their dog.
+2C | A photo | Ask someone you find attractive to take your photo.
+2C | Local tip | Ask someone you find attractive for a good café nearby.
+3C | Style compliment | Compliment the style of someone you find attractive, then keep walking.
+3C | Market advice | At a market, ask someone you find attractive what they'd pick.
+4C | Walk together | Ask someone you find attractive going your way if you can walk together.
+4C | Bench | Sit near someone you find attractive on a bench and start a conversation.
+5C | Just wanted to say hi | Stop someone you find attractive and tell them honestly you noticed them and wanted to say hi.
+5C | Coffee? | After a chat in the street with someone you find attractive, ask if they'd like a coffee.
+1D | Same destination | Each of you asks a different stranger the way to the same place. Compare routes.
+2D | Compliment duel | Each of you gives a stranger a sincere compliment. The other one watches.
+2D | Two tips | Each of you asks a stranger for a good place to eat. Go to the best one.
+3D | Two benches | Each of you starts a conversation on a different bench. Debrief after.
+3D | Join the game | Together, ask a group playing in a park if you can join.
+4D | Watch and debrief | One of you starts a conversation with a stranger, the other watches. Swap, then debrief.
+4D | Two approaches | Each of you says hi to someone you find attractive. The other one watches and debriefs.
+# --- park, neighbourhood, nature, events
+1 | Trail | On a walk, ask someone where a path leads.
+1 | Viewpoint | Ask someone if there's a good viewpoint nearby.
+1 | Bike parking | Ask someone where you can park your bike.
+1 | Litter | Ask someone nearby if they have a bin bag or know where the bins are.
+1 | Neighbourhood hello | Say hello to a shopkeeper in your street as you pass.
+2 | The tree | Ask someone if they know what kind of tree or flower that is.
+2 | Hiking tip | Ask hikers coming back which path they took and if it was worth it.
+2 | The pétanque | Ask people playing pétanque how the scoring works.
+2 | Kids' game | Ask parents at a playground where they found a good café nearby.
+2 | Street food | Ask someone eating street food where they got it.
+2 | The festival | Ask someone at a festival or a fair what they'd recommend seeing.
+2 | Protest or event | Ask someone at an event what it's about.
+2 | Lost item | Ask a shop nearby if anyone found something you lost.
+2 | Neighbourhood tip | Ask an older person in your street what the neighbourhood used to be like.
+3 | Fishing | Ask someone fishing what they catch here.
+3 | Gardener | Ask someone working in their garden about a plant you like.
+3 | Volunteer | Ask volunteers at a stand or a clean-up if you can help for an hour.
+3 | Swim spot | Ask locals where people swim around here.
+3 | The view | Make a remark to someone enjoying the same view, and ask a question.
+3T | Walk and talk | Walk with someone you just met for part of their way, talking all along.
+3 | Photo walk | Ask someone with a camera for a good photo spot.
+4 | Join the hike | Ask a small group of hikers if you can walk with them for a bit.
+4 | Running buddy | Ask a runner going at your pace if you can run together for a while.
+4 | Park group | Ask a group doing an activity (yoga, music, games) if you can join.
+5 | Start a game | Bring a ball or a frisbee and invite strangers in the park to play.
+2C | The path | Ask someone you find attractive in a park where a path leads.
+3C | The view | Make a remark to someone you find attractive enjoying the same view.
+4C | Run together | Ask a runner you find attractive if you can run together for a bit.
+3D | Hike pair | Together, ask hikers for their best trail and start a chat.
+# --- city life
+1 | Crossing | At a crossing, make a remark to the person waiting next to you.
+1 | Bus stop | Ask someone at the bus stop when the next one comes.
+2 | Bookstall | Ask a second-hand book seller for a good book under five euros.
+2 | The busker's song | Ask a street musician if they take requests, and request one.
+2 | The flyer | Take a flyer and ask the person what the event is like.
+2 | The tourist photo | Offer to take a photo of tourists, then recommend a place to them.
+3 | City question | Ask three people the same real question about the city and compare answers.
+3 | Street interview | Ask someone what they think of a change in the neighbourhood (works, a new shop).
+3 | Coffee recommendation chain | Ask someone for a café, go there, and ask the staff for their own favourite.
+4 | Lost and found | Help someone who lost something look for it.
+3C | Bus stop | At a bus stop, ask someone you find attractive when the next one comes, then talk.
+4C | Help, then talk | Help someone you find attractive (directions, a photo), then keep the conversation going.
+# --- batch 3
+1 | The museum | Ask someone where the entrance of a museum or a building is.
+2 | Their bike | Compliment someone's bike and ask where it comes from.
+2 | The menu outside | Ask someone reading a restaurant's menu outside if they've eaten there.
+3 | Neighbourhood party | Ask a neighbour if there's a street party or an event coming up.
+3 | Busker's story | Ask a street musician how long they've been playing here.
+2D | Directions relay | One of you asks a stranger the way, the other asks a second stranger to check.
+3D | Local guide | Together, ask a local to recommend a route for an afternoon, and follow it.
+3D | Market duo | Each of you asks a different market seller what to cook tonight. Cook the best idea.
+4D | Park conversation | Together, start a conversation with a group in a park.

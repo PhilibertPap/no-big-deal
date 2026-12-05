@@ -1,0 +1,74 @@
+# Library, study rooms, quiet places
+1 | Is it free? | Ask if the seat next to someone is free, and sit there.
+1 | The wifi | Ask someone nearby which wifi network works here.
+1 | Charger | Ask someone if they have a charger you could borrow for a bit.
+1 | Where's the section? | Ask a librarian where to find a section or a book.
+1 | Opening hours | Ask at the desk until when the library is open today.
+1 | Printer | Ask someone how the printer works here.
+1 | Watch my things | Ask the person next to you to keep an eye on your things for a minute.
+1 | A pen | Ask someone to lend you a pen.
+1 | Bathroom | Ask someone where the bathrooms are.
+1 | Locker | Ask someone how the lockers work.
+2 | What are you reading? | Ask someone what they're reading and whether it's good.
+2 | Librarian's pick | Ask the librarian for a good book outside your field, and borrow it.
+2 | Same subject | Ask someone studying your subject which chapter they're on.
+2 | The quiet room | Ask a librarian if there's a quieter room or a free study room.
+2 | Coffee nearby | Ask someone where the closest good coffee is.
+2 | Swap seats | Ask someone if they'd mind swapping seats so you can sit near a socket.
+2 | Book a room | Ask at the desk how to book a group study room, and book one.
+2 | How long are you here? | At the coffee break, ask someone studying near you how long they've been at it today.
+2 | Which exam? | Ask someone with the same books which exam they're preparing.
+2 | Lower it, kindly | Politely ask someone to lower their voice or their music.
+2 | Card problem | Ask at the desk for help with your card, your account or a fine.
+2 | Their method | Ask someone how they manage to stay focused here for hours.
+2 | Good spot | Ask a regular where the best place to study is.
+3 | Explain one thing | Ask someone studying your subject to explain one thing you don't get.
+3 | The break | Ask someone studying near you if they want to take a coffee break.
+3 | Same book | Notice someone with a book you've read and ask what they think of it so far.
+3 | The noisy group | Politely ask a noisy group to keep it down.
+3 | Study partner | Ask someone you often see here if they want to study together next time.
+3 | Recommend me | Ask someone reading something interesting for their best book of the year.
+3T | Coffee machine chat | At the coffee machine, start a chat with someone and keep it going until your coffee is done.
+3 | Return the favour | Offer your help to someone who looks stuck on something you know.
+3 | Out of nothing | Start a short chat with someone at the entrance or the stairs, no reason at all.
+3 | Ask the librarian | Ask a librarian what people read the most here, and why they think that is.
+3 | Exam tips | Ask someone from an older year how they prepared for the exam you're studying for.
+4 | Join their table | Ask a group studying together if you can join their table and work with them.
+4 | The poster | Ask if you can put up a poster for your study group, and put it up.
+4 | Suggest a book | Suggest a book the library doesn't have, at the desk or by the form.
+4 | Lunch together | Ask someone you've chatted with here to have lunch together.
+4T | Ten minutes outside | Take a break outside with someone you just met here and talk for ten minutes.
+5 | Organise a study day | Propose to people you know a little here to study together all day, with a plan.
+5 | Event | Ask the library if a student group can use a room for a talk or an event.
+2C | Highlighter | Ask someone you find attractive if you can borrow their highlighter.
+2C | Free seat | Ask someone you find attractive if the seat next to them is free.
+2C | What are you reading? | Ask someone you find attractive what they're reading and whether it's good.
+3C | The coffee break | Ask someone you find attractive studying nearby if they want a coffee break.
+3C | What are you studying? | Ask someone you find attractive what they're studying, then one more question.
+4C | Same time tomorrow? | After a chat, ask someone you find attractive if they'll be here tomorrow, and suggest a break together.
+5C | Stay in touch | After a coffee break with someone you find attractive, ask for their number or Instagram.
+2D | Two picks | Each of you asks a stranger for their favourite book. Compare picks over coffee.
+3D | Study table | Together, ask a person studying alone if they want to join your table.
+3D | Bring a third | Each of you invites one person from the library to your next coffee break.
+# --- more library
+1 | Return desk | Ask at the desk how to extend your loan.
+1 | Quiet please | Ask the person next to you if your typing bothers them.
+2 | The old book | Ask a librarian about the oldest or strangest book they have.
+2 | The archive | Ask how to access the archives or the special collections.
+2 | Their thesis | Ask someone working on a thesis what it's about.
+2 | Group room | Ask a group if they're leaving their study room soon.
+2 | Language | Ask someone reading in another language which language it is and if it's hard.
+3 | Swap books | Offer a book you finished to someone who's interested in the subject.
+3 | Reading club | Ask the library if there's a reading club, and go.
+3 | Ask for a workshop | Ask a librarian to show you how to search the databases properly.
+3T | Coffee break, longer | Take a coffee break with someone from the library and talk for ten minutes.
+4 | The study group | Start a study group with two people you met at the library.
+2C | The charger | Ask someone you find attractive if they have a charger you could borrow.
+3C | Same book | Ask someone you find attractive about the book they're reading, then one more question.
+# --- batch 3
+1 | Water | Ask where you can fill your water bottle.
+2 | Exam period | Ask a librarian if they open later during exams.
+2 | Noise check | Ask someone if this is a silent floor or if talking is ok.
+3 | Lend a book | Offer to lend a book of yours to someone working on the same subject.
+2D | Two librarians | Each of you asks a different librarian for a book recommendation. Swap books.
+3D | Study break duo | Together, invite someone studying alone to your coffee break.

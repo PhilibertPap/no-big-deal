@@ -1,0 +1,97 @@
+# Shops, markets, supermarkets, bookshops
+1 | Where is it? | Ask a staff member where something is.
+1 | In stock? | Ask if they have something in another size or colour.
+1 | Bag | Ask for a bag, or say you don't need one, with a full sentence.
+1 | Their pick | Ask the staff what they'd recommend.
+1 | Cashier hello | Look at the cashier and say a full sentence when you pay.
+1 | Fresh today | Ask what came in fresh today.
+1 | The price | Ask the price of something that has no label.
+1 | Try it on | Ask where the changing rooms are.
+1 | Card or cash | Ask if you can pay by card before you queue.
+2 | Wrong shop | Ask for something you can't find; maybe they don't sell it.
+2 | Discount | Ask for a small discount at the till.
+2 | Gift advice | Ask a staff member what they'd buy for a friend with 20 euros.
+2 | Help me choose | Ask another customer which of two things they'd pick.
+2 | Their honest opinion | Try something on and ask a staff member what they honestly think.
+2 | The baker's pick | Ask the baker which pastry they'd pick, and why.
+2 | Five-euro dinner | Ask the greengrocer or the butcher what you should cook tonight with five euros.
+2 | Cooking tip | Ask how to cook or prepare something you're buying.
+2 | Which wine? | Ask for a wine or a drink to go with what you're cooking tonight.
+2 | The bookseller | Ask a bookseller for a novel they loved this year.
+2 | Scent | Ask a staff member which perfume they'd recommend for you.
+2 | Second-hand story | In a second-hand shop, ask where an item comes from.
+2 | Queue jump | Ask the person behind you if they want to go first with their one item.
+2 | The regular | Ask another customer if they come here often and what's good.
+2 | Return it | Return something that doesn't fit, with a full explanation.
+3 | Two for less | Ask for a better price if you buy two.
+3 | Market haggle | At a market or a second-hand shop, ask for a better price.
+3 | Expired coupon | Ask to use last week's promotion.
+3 | The stranger's opinion | Try something on and ask a stranger what they think.
+3 | What wouldn't you buy? | Ask the cashier what they'd never buy here, and why.
+3 | Repair | Ask if they can repair or adjust something instead of selling you a new one.
+3 | Order it in | Ask if they can order something they don't have.
+3 | Taste it | Ask to taste something at a deli, a cheese shop or a market stall.
+3 | The owner | Ask the owner how they started the shop.
+3 | Better quality | Ask what the real difference is between the cheap one and the expensive one.
+3T | Shop talk | Keep a conversation with a seller going for two minutes when the shop is calm.
+3 | Complaint, calmly | Point out a problem with something you bought, calmly, and ask for a fix.
+4 | Sample please | Ask for a sample of something that doesn't usually come with samples.
+4 | Price match | Ask if they'll match a lower price you saw elsewhere.
+4 | Manager compliment | Ask for the manager to tell them a staff member was great.
+4 | End-of-day deal | At closing time at a market or a bakery, ask if they'd sell what's left cheaper.
+4 | The bulk price | Ask for a price for a larger quantity.
+4 | Ask the customer | Ask a customer who seems to know about the product for advice.
+5 | Try it at home | Ask if you can try something for a day before deciding.
+5 | Big discount | Ask for a real discount on something expensive, with your arguments ready.
+2C | Which one? | Ask someone you find attractive which of two items they'd pick.
+2C | Where is it? | Ask someone you find attractive if they know where something is in the shop.
+3C | Scent pick | Ask someone you find attractive which perfume they'd pick for you.
+3C | The book | In a bookshop, ask someone you find attractive if they've read the book they're holding.
+3C | What are you cooking? | At a market, ask someone you find attractive what they're cooking with that.
+4C | Coffee after | After a nice exchange in a shop, ask someone you find attractive if they want a coffee nearby.
+2D | Opinion poll | Pick one item together; each of you asks a different stranger's opinion on it.
+2D | Two discounts | Each of you asks for a discount in a different shop. Compare.
+3D | Gift mission | Each of you asks a different staff member for gift advice for the same person.
+3D | The tasting | Together, ask a seller to let you taste two things and explain the difference.
+# --- services: hairdresser, pharmacy, post office, bank, repairs, bike shop, hardware
+1 | Pharmacy advice | Ask the pharmacist which product they'd recommend for something minor.
+1 | Post office | Ask at the post office for the cheapest way to send something.
+1 | Hardware help | Ask in a hardware store which tool you need for a small job.
+1 | Bike shop | Ask a bike shop how much a small repair would cost.
+2 | Hairdresser's opinion | Ask your hairdresser what they'd do with your hair if they could choose.
+2 | The bank | Ask your bank to explain a fee you don't understand.
+2 | Repair shop | Ask a repair shop if something is worth fixing.
+2 | Show me how | Ask a staff member to show you how to use something before you buy it.
+2 | Florist | Ask a florist what's in season, and buy one flower.
+2 | Optician | Ask an optician which frames they'd pick for your face.
+2 | Tailor | Ask a tailor how much an alteration would cost.
+2 | The locksmith | Ask a key shop how long it takes to copy a key and if they can do it now.
+3 | Waive the fee | Ask your bank to waive a fee, politely, with a reason.
+3 | Fix it now | Ask a repair shop if they can do it today.
+3 | Student price | Ask for a student discount where it isn't advertised.
+3 | Second opinion | Ask a second shop for their opinion on a repair quote.
+3 | Last one | Ask if they have one more in the back.
+3 | The display one | Ask if you can buy the display item at a lower price.
+4 | Negotiate the repair | Ask for a better price on a repair, with a reason.
+4 | Upgrade for free | Ask if they could include something small for free with your purchase.
+4 | Cancel it | Call or go in to cancel a subscription and say no to the retention offer.
+2C | Pharmacy queue | In a queue, make a remark to someone you find attractive about the wait.
+3C | Florist | In a flower shop, ask someone you find attractive which flowers they'd pick.
+3D | Repair quote | Each of you asks a different shop for a quote on the same repair. Compare.
+# --- more shops
+1 | Size | Ask a staff member which size they'd take.
+2 | Market seller | Ask a market seller where their products come from.
+2 | Cheese | Ask the cheese seller for a cheese you've never tried.
+2 | Wine shop | Ask the wine seller for a good bottle under ten euros.
+2 | Record shop | Ask someone in a record shop what they'd recommend.
+3 | The bookseller's story | Ask a bookseller how they got into the job.
+3 | Ask a customer | Ask a customer what they're cooking with what they bought.
+4 | Bundle | Ask for a deal if you buy several things at once.
+# --- batch 3
+1 | Opening hours | Ask the staff what time they open on Sunday.
+2 | The newest thing | Ask a staff member what's new in the shop.
+2 | Gift wrap | Ask if they can gift-wrap something.
+3 | The local product | Ask if they have something made locally, and why it's good.
+2D | Style advice | Each of you asks a staff member to pick something for the other.
+3D | The tasting duo | Together, ask a cheese or wine shop to help you choose for a dinner.
+3D | Bookseller duel | Each of you asks a bookseller for a book for the other one.

@@ -1,0 +1,113 @@
+# Café, bar, restaurant, canteen
+1 | Barista's choice | Order "whatever you'd drink".
+1 | The wifi | Ask the person next to you for the wifi password.
+1 | What's good? | Ask the staff what's good today, and take it.
+1 | Sugar | Ask the next table if you can borrow their sugar or their salt.
+1 | Is it free? | Ask if a chair at someone's table is free.
+1 | Tap water | Ask for a glass of tap water.
+1 | The bill | Catch the waiter's eye and ask for the bill.
+1 | Thank the cook | Ask the waiter to thank the cook for you.
+1 | Their name | Ask the barista's name, and use it when you thank them.
+1 | Takeaway cup | Ask if they can put your drink in your own cup.
+2 | Shared table | When it's busy, ask to share a table.
+2 | Worth it? | Ask the person next to you what they ordered and if it's good.
+2 | Taste first | Ask to taste something before you order it.
+2 | Free refill | Ask if you can have your coffee topped up.
+2 | Their story | Ask the staff how long they've worked here and what the best part is.
+2 | Different table | Ask to move to a table you like better.
+2 | Not right | If something isn't right with your order, say so politely.
+2 | Less sugar | Ask for your drink or your dish made a bit differently.
+2 | Plug | Ask if you can plug your laptop in somewhere.
+2 | The regular | Ask someone who looks like a regular what they always order here.
+2 | Local spot | Ask the staff where they go for coffee when they're not working.
+2 | Their dog | Ask someone at the next table about their dog.
+2 | The music | Ask the staff what's playing.
+2 | Recommendation, why? | Ask the waiter for a recommendation, then why they like it.
+2 | Canteen seat | In a canteen, sit with people you don't know and say hi.
+3 | Join for ten minutes | Ask someone sitting alone if you can join them for ten minutes.
+3 | Yesterday's pastry | Ask if there's anything left from yesterday they'd give or sell cheaper.
+3 | Off the menu | Ask if they could make something that isn't on the menu.
+3 | Bar talk | At the bar, start a conversation with the person next to you.
+3 | Their book | Ask someone reading in the café what the book is about.
+3 | The laptop worker | Ask someone working on a laptop what they're working on.
+3 | Compliment the place | Tell the owner or the manager what you like about the place.
+3 | Their order, then more | Ask someone what they ordered, then one more question about them.
+3 | A table for four | When it's full, ask a group of two if you two can share their table for four.
+3 | Better price | Ask for the student or the regular price.
+3T | Two minutes at the counter | Keep a conversation going with the barista for two minutes while it's calm.
+3 | Who's the artist? | Ask the staff about the art or the photos on the walls.
+3 | Real feedback | Tell the staff one honest thing that could be better, kindly.
+4 | Table talk | Ask a table of strangers if you can join their conversation for a few minutes.
+4 | Meet the owner | Ask to speak to the owner and ask them one question about running the place.
+4 | The game table | Ask a group playing a game or a quiz if you can join.
+4T | Out of nothing | Start a conversation with the next table with no reason, and keep it going for five minutes.
+4 | Join the bar group | At a bar, join a small group that's already talking.
+4 | Birthday | If it's someone's birthday at the next table, go and wish them a happy birthday.
+5 | Lunch with a stranger | Ask someone eating alone if you can have lunch with them.
+5 | Buy them one | Offer a drink to someone you've just had a good chat with.
+5 | Host a table | Book a big table and invite people who don't know each other well.
+2C | The smile | Smile at someone you find attractive and say hi as you pass.
+2C | Your order? | Ask someone you find attractive what they ordered and if it's good.
+2C | The chair | Ask someone you find attractive if the chair at their table is free.
+3C | Their book | Ask someone you find attractive what they're reading.
+3C | Recommend me | Ask someone you find attractive what you should order here.
+4C | Mind if I sit? | Ask someone you find attractive if you can sit at their table, then talk.
+4C | Bar neighbour | At the bar, start a conversation with someone you find attractive.
+5C | The next coffee | Offer to buy the next coffee for someone you've just chatted with and find attractive, and stay for it.
+5C | Before you leave | Before leaving, ask someone you find attractive you've talked to for their number.
+2D | Two tables | Each of you asks a different table what's best here. Best tip wins.
+2D | Order for me | Each of you asks the staff to pick a drink for the other.
+3D | Join in | Together, ask a group if you can join their game or quiz table.
+3D | Share the table | Together, ask two strangers if you can share their table, and talk.
+4D | Bar duo | Together, start a conversation with a group at the bar.
+4D | Introduce me | Your friend starts a chat with someone at the bar, then introduces you. Swap next time.
+# --- restaurants, bars, food trucks, bakeries
+1 | Half portion | Ask if you can get a smaller portion.
+1 | Spicy? | Ask the waiter how spicy a dish really is.
+1 | Food truck | Ask the food truck what they're known for.
+1 | Bakery | Ask the baker what's still warm.
+1 | Table for one | Ask for a table for one, calmly, in a busy restaurant.
+2 | Change the side | Ask to swap a side dish for another one.
+2 | Their favourite dish | Ask the waiter for their favourite dish and order it.
+2 | The wine | Ask the waiter to explain the wine list in simple words.
+2 | Too loud | Ask if the music can be turned down a bit.
+2 | Dessert recommendation | Ask the next table how their dessert is.
+2 | Kitchen question | Ask how a dish is made.
+2 | Happy hour | Ask if there's a happy hour or a lunch deal.
+2 | The quiz night | Ask a bar when their quiz or event night is.
+2 | Bartender's choice | Ask the bartender to make you something they like.
+2 | Leftovers | Ask for your leftovers to take away.
+3 | No reservation | Ask for a table at a full restaurant without a reservation.
+3 | The cook | Ask if you can say thank you to the cook in person.
+3 | Bar neighbour | Ask the person next to you at the bar what they're drinking.
+3 | Late table | Ask a restaurant that's about to close if they'd still serve you something quick.
+3 | Their city | Ask the waiter where they're from and how long they've lived here.
+3 | Split the bill | Ask the waiter to split the bill per person when it's not their habit.
+3 | The tip | Ask the bartender where they go out when they're not working.
+4 | Recipe | Ask for the recipe of something you loved.
+4 | Wrong dish | Send back a dish that isn't what you ordered, calmly.
+4T | Bar evening | Spend twenty minutes talking with people you met at a bar.
+4 | Quiz team | Ask a quiz team if they need one more player.
+2C | Their drink | At the bar, ask someone you find attractive what they're drinking and if it's good.
+3C | The menu | Ask someone you find attractive at the next table what they'd recommend here.
+4C | Join their table | Ask someone you find attractive and their friend if you can join them.
+3D | Bartender duo | Together, ask the bartender for one recommendation each, then swap drinks.
+4D | Table hop | Together, start a conversation with the next table.
+# --- more café
+1 | Table outside | Ask if a table outside is free.
+1 | The cake | Ask which cake is homemade.
+2 | Their laptop sticker | Ask someone about a sticker or a detail on their laptop.
+2 | Work café | Ask someone working nearby if this café is good to work in.
+2 | The newspaper | Ask someone if you can borrow their newspaper when they're done.
+3 | The owner's pick | Ask the owner what they'd order in their own café.
+3 | Regulars' table | Ask regulars chatting at the counter how long they've been coming.
+3C | Work café | Ask someone you find attractive working nearby if this café is good to work in.
+# --- batch 3
+2 | Their usual | Ask the staff what the regulars usually order.
+2 | The pastry name | Ask what a pastry you don't know is called and what's in it.
+3 | The chess board | Ask someone playing chess or cards in a café for a game.
+3 | Reserved? | Ask a group if the empty chair at their table is free, and sit with them.
+4 | Ask the owner | Ask the owner if they'd host a small event of yours: a club, a quiz, a meetup.
+2D | Barista's duel | Each of you asks a different barista for their favourite drink. Taste both.
+3D | The quiz | Together, ask the staff about their quiz night and recruit two strangers for your team.
+4D | Café meetup | Together, invite the people at the next table for a coffee at yours.

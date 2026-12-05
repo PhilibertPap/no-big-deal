@@ -1,0 +1,82 @@
+# Home, building, neighbours, phone, messages, online, work by email
+1 | Old friend | Message a friend you haven't talked to in six months.
+1 | Voice note | Send a voice message instead of a text.
+1 | Thank you | Message someone to thank them for something they did a while ago.
+1 | Real reply | Reply to someone's story with a real question instead of an emoji.
+1 | Neighbour hello | Say hello to a neighbour in the stairs or the lift, with a full sentence.
+1 | Group chat | Ask your group chat for a recommendation: a film, a book, a place.
+1 | Birthday call | Call someone for their birthday instead of texting.
+2 | The call | Call someone you'd usually just text.
+2 | Introduce yourself | Introduce yourself to a neighbour you've never talked to.
+2 | The plan | Propose a concrete plan to someone: a day, a time, a place.
+2 | Family call | Call a relative you haven't spoken to in a while.
+2 | Ask for help | Ask a friend for help with something real you've been putting off.
+2 | Customer service | Call a company instead of emailing, and solve something.
+2 | Book by phone | Book a table or an appointment by phone instead of online.
+2 | Comment for real | Leave a real comment on the work of someone you admire.
+2 | Thank-you call | Call a company or a service to thank them for something that went well.
+2 | Product idea | Email a brand you like with a concrete idea.
+3 | A cup of sugar | Knock at a neighbour's door to borrow something you really need.
+3 | Better deal | Call your phone or internet provider and ask for a better price.
+3 | Cold email | Email someone you admire with one precise question.
+3 | The package | Offer to take in a package for a neighbour, or ask them to take yours.
+3 | Building group | Ask to join, or start, a group chat for your building.
+3 | Reconnect | Message someone you lost touch with and say you'd like to catch up.
+3 | Ask a favour | Ask someone for a favour you'd normally not dare to ask.
+3T | Long call | Call a friend and keep the call going for twenty minutes.
+3 | The landlord | Ask your landlord or your building for something you need fixed.
+4 | Honest feedback | Ask a friend for one honest piece of feedback about you.
+4 | Fifteen minutes | Ask someone doing a job you'd like for a 15-minute call.
+4 | Long shot | Apply for something you feel under-qualified for.
+4 | Invite the neighbours | Invite a neighbour for a coffee or a drink.
+4 | Apologise | Message someone you owe an apology, simply and honestly.
+4 | Say no | Say no to something you don't want to do, kindly and without excuses.
+5 | Ask for more | Ask for a raise, a better grade or better terms, with your arguments ready.
+5 | Give a talk | Ask an event organiser if you can give a short talk at their next event.
+5 | Host | Invite people over, including at least one person you don't know well.
+2C | Real reply | Reply to a story of someone you like with a real comment or question.
+3C | Voice not text | Send a voice note to someone you like.
+4C | Ask by text | Ask someone you like out by message, with a day and a place.
+5C | Call them | Call someone you like instead of texting, to propose a plan.
+2D | Call night | Same evening, each of you calls someone you haven't spoken to in a year.
+3D | Dinner for four | Together, invite two people you don't know well for dinner.
+# --- neighbours, building, work messages, online communities, family, friends
+1 | Thank the courier | Thank a delivery person with a full sentence.
+1 | Online question | Ask a real question in an online community you read but never post in.
+1 | Old photo | Send an old photo to a friend and ask what they remember.
+1 | Good news | Message someone to congratulate them on something they did.
+2 | Work question | Ask a colleague a question by talking to them instead of messaging.
+2 | Video call | Propose a video call instead of a long chat.
+2 | Neighbour's name | Ask a neighbour their name, and use it next time.
+2 | The recommendation | Ask a friend for a recommendation, then actually follow it and tell them.
+2 | Share your work | Share something you made with a few people and ask what they think.
+2 | Help offer | Offer your help to a friend who's moving, studying or busy.
+2 | Online meet-up | Find a local meet-up or club online and message the organiser a question.
+2 | Grandparents | Call a grandparent or an older relative and ask about their youth.
+3 | Neighbours' drink | Propose a drink to a neighbour you've talked to a few times.
+3 | Ask to be introduced | Ask a friend to introduce you to someone they know in a field you like.
+3 | Old classmate | Message an old classmate you liked and propose a call.
+3 | Say what you think | In a group chat, say honestly what you'd prefer for a plan instead of "whatever".
+3 | Feedback on your work | Ask your manager or a teacher for honest feedback on your recent work.
+3 | The noise | Talk to a noisy neighbour directly, kindly, instead of complaining elsewhere.
+3 | The message you avoid | Answer the message you've been avoiding.
+3T | Catch-up call | Call an old friend and talk for thirty minutes.
+4 | Coffee with a contact | Ask someone you only know online for a coffee.
+4 | Mentor | Ask someone you admire if they'd mentor you, even a little.
+4 | Raise it | Bring up something that bothers you in a friendship or a flatshare, calmly.
+4 | Volunteer | Contact an association and offer to volunteer.
+5 | Ask for the job | Ask someone directly if there's a job or an internship for you, with your reasons.
+5 | Hard conversation | Have the conversation you've been postponing, honestly.
+3C | The compliment | Send a sincere, precise compliment to someone you like.
+4C | Reconnect | Message someone you liked and lost touch with, and propose a plan.
+3D | Two calls | Each of you calls a relative you rarely speak to. Tell each other how it went.
+# --- batch 3
+1 | Building notice | Put a friendly note in your building to offer help or lend something.
+2 | Family group | Start a call with two relatives at once.
+2 | The neighbour's plant | Offer to water a neighbour's plants while they're away.
+3 | Online to offline | Propose to meet in person someone you've only talked to online about a shared hobby.
+3 | The invitation | Invite a friend to something you love doing, even if it's not their thing.
+4 | Ask for a referral | Ask someone in your network to refer you for a job or an internship.
+2D | Message challenge | Each of you messages someone you lost touch with. Share the replies.
+3D | Dinner invite | Together, invite your neighbours for a drink.
+3D | The call swap | Each of you calls someone the other one says you should call.

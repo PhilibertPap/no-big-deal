@@ -1,0 +1,82 @@
+# Bus, tram, metro, train, station, airport
+1 | Which stop? | Ask someone which stop is best for a place.
+1 | This train? | Ask someone on the platform if this train goes where you're going.
+1 | Thank the driver | Thank the driver out loud when you get off.
+1 | The window | Ask someone if they mind opening or closing the window.
+1 | Is it free? | Ask if the seat next to someone is free.
+1 | Ticket help | Ask someone how the ticket machine works.
+1 | Offer your seat | Offer your seat to someone who needs it more.
+1 | Delay? | Ask the person next to you if they know why the train is late.
+1 | Platform | Ask a staff member which platform your train leaves from.
+1 | Bag on the seat | Politely ask someone if you can sit where their bag is.
+2 | Seat swap | Ask someone to swap seats so you can sit with a friend or by the window.
+2 | Where to? | Ask the person next to you where they're heading today.
+2 | Remark | Make a remark to the person next to you about something you're both seeing.
+2 | Fun fact | Ask someone for one thing they love about this city.
+2 | The book | Ask the person next to you what they're reading.
+2 | The playlist | Ask someone with headphones what they're listening to.
+2 | Too loud, kindly | Politely ask someone to lower their music or their call.
+2 | Best area | Ask someone which part of town they'd recommend to live in, and why.
+2 | Help with luggage | Offer to help someone lift a suitcase onto the rack.
+2 | The tourist | Ask a tourist where they're from and what they've seen so far.
+2 | Delay chat | When the train is stuck, start talking with the people around you.
+3 | Where to, and why? | Ask the person next to you where they're heading today, and why.
+3 | Small talk | Comment on something around you to the person next to you, then ask a question.
+3 | Their job | Ask the person next to you, in a long journey, what they do.
+3T | All the way | Keep a conversation going with a stranger until your stop.
+3 | Station coffee | In a café at the station, ask the person next to you where they're travelling.
+3 | Long-distance neighbour | On a long train or bus ride, start a conversation with your neighbour.
+3 | The local | Ask a local on the bus for a place a tourist wouldn't know.
+3 | Their stop | Ask someone what's good around their stop.
+4 | First class | Ask a conductor if you can move to a better seat or a quieter carriage.
+4 | Change your ticket | Ask at the counter to change your ticket for free, with an honest reason.
+4T | Twenty minutes | On a long journey, keep a conversation going for twenty minutes.
+4 | Share a taxi | At a station or an airport, ask someone going the same way if they want to share a taxi.
+4 | Airport chat | At the gate, start a conversation with someone on the same flight.
+5 | Stay in touch | After a long conversation on a train, ask for their number or Instagram.
+5 | Upgrade | Ask politely if there's any chance of an upgrade, with a smile.
+2C | Free seat | Ask someone you find attractive if the seat next to them is free, then sit.
+2C | Which stop? | Ask someone you find attractive which stop is best for a place.
+3C | Good playlist | Ask someone you find attractive what they're listening to.
+3C | The book | Ask someone you find attractive what they're reading.
+4CT | Until your stop | Keep a conversation going with someone you find attractive until your stop.
+5C | Before my stop | Before your stop, tell someone you've chatted with that it was nice, and ask for their Instagram.
+2D | Two stops | Each of you starts a chat with a stranger before the next stop.
+3D | Three-way chat | Together, start a conversation with one stranger and keep it going for two stops.
+3D | Travel tips | Each of you asks a different traveller for their best tip about the city.
+# --- bikes, car-sharing, ferry, airport, long trips
+1 | Bike pump | Ask a cyclist if you can borrow their pump.
+1 | Which exit? | Ask someone in the station which exit is closest to a street.
+1 | The map | Ask someone looking at the same map if they know the line.
+1 | Charging spot | Ask someone at the airport or the station where you can charge your phone.
+1 | The gate | Ask someone at the airport if this is the gate for your flight.
+2 | Ferry deck | On a ferry or a boat, ask someone where they're going and why.
+2 | Same direction | At a bike light, ask a cyclist about the best route to a place.
+2 | The pilot's view | Ask a flight attendant or a driver what their favourite route is.
+2 | Train food | Ask the person next to you if the food in the restaurant car is worth it.
+2 | Bags | Ask someone to keep an eye on your bags while you go to the toilet.
+2 | The conductor | Ask the conductor how long they've worked on this line.
+2 | Window seat | Ask your neighbour if they'd swap for the window seat.
+2 | Taxi driver | Ask a taxi or ride-share driver for a place locals like.
+3 | Recommend a stop | Ask a local on the train which stop you should get off at to see something nice.
+3 | Delay team | When everything is delayed, suggest to the people around you to share info or a taxi.
+3 | Ride along | Ask colleagues or classmates going the same way if you can ride with them.
+3 | Night bus | On a calm night bus, start a conversation with the person next to you.
+3 | Airport coffee | At the airport café, ask someone where they're flying to.
+3 | Arrival tips | On the way to a new city, ask your neighbour for one tip about it.
+4T | The whole ferry ride | On a ferry or a long ride, keep a conversation going for the whole trip.
+4 | Carpool | Offer a seat in your car, or ask for one, for a trip you're doing anyway.
+4 | Ask the crew | Ask the crew if you can see the cockpit or the bridge after landing or docking.
+5 | Travel buddy | After a long talk on a trip, propose to visit something together at arrival.
+3C | Same platform | On the platform, make a remark to someone you find attractive about the delay.
+3C | Where to? | Ask someone you find attractive on a long trip where they're heading.
+4C | Airport café | At the airport, ask someone you find attractive if they want to have a coffee before boarding.
+3D | Two travellers | Each of you asks a different traveller where they're going. Compare stories.
+# --- batch 3
+1 | Rush hour | Ask someone if the next train is usually less crowded.
+2 | The dog on the bus | Ask someone about their dog on the bus or the train.
+2 | Their luggage | Ask a traveller with a big backpack where they're going.
+3 | The commuter | Ask someone you see every morning on your line how long their commute is.
+3T | Platform wait | While waiting for a late train, keep a conversation going with someone for ten minutes.
+2D | Route check | Each of you asks a different person the fastest way to the same place.
+3D | Train conversation | Together, start a conversation with the people around your seats on a long trip.

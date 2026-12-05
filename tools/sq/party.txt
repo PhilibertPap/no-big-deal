@@ -1,0 +1,101 @@
+# Parties, events, associations, clubs, work events, talks
+1 | The host | Thank the host when you arrive and ask how they're doing.
+1 | First ten minutes | Introduce yourself to someone you don't know within ten minutes.
+1 | How do you know them? | Ask someone how they know the host.
+1 | Drinks | Offer to get a drink for the person next to you.
+1 | Coat | Ask where to put your coat, then chat for a moment.
+1 | The music | Ask someone what song is playing.
+1 | Help out | Offer the host help: setting up, ice, glasses.
+2 | The circle | Join a group that's already talking.
+2 | Five names | Learn and use the names of five new people tonight.
+2 | Introduce me | Ask the host to introduce you to someone.
+2 | The talk | At a talk or a conference, ask the speaker a question afterwards.
+2 | The newcomer | Find someone who looks new and introduce yourself.
+2 | The kitchen | Go to the kitchen and start a conversation with whoever's there.
+2 | Their story | Ask someone how they ended up in their job or their studies.
+2 | Teach me a move | Ask someone to teach you a dance move.
+2 | The club | At an association event, ask a member how they joined.
+2 | The DJ | Ask the DJ to play a song you like.
+2 | Two truths | Play two truths and a lie with someone you just met.
+2 | First on the floor | Be one of the first people dancing.
+3 | Matchmaker | Introduce two people who don't know each other.
+3T | Ten minutes | Keep a conversation going with someone new for ten minutes.
+3 | The group chat | Get three new people's numbers to make a group for the next plan.
+3 | Out loud question | At a talk or a meeting, ask a question in front of everyone.
+3 | Leave well | End a conversation properly and move on to someone else.
+3 | Speaker after | Go up to a speaker or a host after an event and tell them what you liked.
+3 | Sport or club | At an association fair or event, ask to try the activity.
+3 | The quiet corner | Join someone standing alone and start a conversation.
+3 | Afterwork | At a work event, talk to someone from another team.
+3 | Ask to dance | Ask someone to dance.
+3 | The friend of a friend | Ask a friend to introduce you to someone they know and you don't.
+4 | A toast | Raise your glass and give a short toast to the group.
+4 | The plan | Before leaving, set a concrete plan with someone you met tonight.
+4 | Join the organisers | Offer to help organise the next event of an association.
+4 | Big group | Join a group of five or more and say something.
+4 | The boss | At a work event, talk to someone much more senior than you.
+4 | Bring someone new | Invite someone you just met to the next event.
+5 | Say a few words | At a small event, say a few words to everyone: a thank-you or an announcement.
+5 | Host it | Organise a small party or dinner and invite at least two people who don't know each other.
+5 | Lead the activity | Offer to lead a game or an activity at an event.
+2C | Hi, I'm… | Introduce yourself to someone you find attractive and ask their name.
+3C | How do you know them? | Ask someone you find attractive how they know the host.
+3C | Drink? | Offer to get a drink for someone you find attractive.
+4C | Dance | Ask someone you find attractive to dance.
+4C | The number | After a good chat with someone you find attractive, ask for their number.
+4CT | Ten minutes with them | Keep a conversation going with someone you find attractive for ten minutes.
+5C | Leave together | At the end of the night, offer to walk someone you find attractive to their metro or bus.
+5C | See you again | Propose a concrete plan to someone you find attractive you met tonight.
+3D | Wingman | Your friend introduces you to a stranger, then you do the same for them.
+3D | Double intro | Each of you introduces yourself to someone you find attractive.
+4D | Split and swap | Split up: each of you meets someone new, then introduce your new people to each other.
+4D | Group join | Together, join a group that's already talking.
+3D | Two hosts | Each of you thanks the host and asks to be introduced to one person.
+# --- dinners, weddings, family, work, sport clubs, associations
+1 | Pass the bread | At a dinner, start talking with the person on your other side.
+1 | Name tag | At an event with name tags, use someone's name in your first sentence.
+1 | Cloakroom | Chat with the person in the cloakroom queue.
+2 | The cook | At a dinner party, ask the cook how they made a dish.
+2 | Wedding table | At a wedding, ask your table how they know the couple.
+2 | The family friend | At a family event, talk to a relative you barely know.
+2 | Business card | At a work event, ask someone for their contact.
+2 | The volunteer | At an association event, ask a volunteer what they do there.
+2 | First time? | Ask someone if it's their first time at this event.
+2 | Board games | Ask a table playing a board game if you can join the next round.
+2 | The team | At a sports club social, talk to someone from another team.
+2 | Karaoke pick | Ask someone what song they'd sing.
+3 | The speech | Tell the person who gave a speech what you liked about it.
+3 | Ask the elder | At a family event, ask the oldest person there for a story from their life.
+3 | Bridge two groups | Bring someone from one group into another group's conversation.
+3 | The conference | At a conference, ask a speaker for their slides or a reference.
+3 | Networking ask | Ask someone at a work event what they're working on right now.
+3 | Dinner question | At a dinner, ask the table a real question everyone can answer.
+3 | Cook together | At a shared dinner, offer to help someone in the kitchen.
+3 | The host's friend | Ask the host who you absolutely have to meet tonight.
+4 | Join the band | At an event with music, ask the musicians a question during their break.
+4 | Career chat | Ask someone senior at an event for advice on your career.
+4T | Dinner neighbour | Keep a real conversation going with your dinner neighbour for the whole main course.
+4 | Next event | Ask someone you met to come with you to the next event.
+4 | Thank you note | After an event, message the organiser to thank them.
+4 | Volunteer to speak | At an association meeting, offer to present something.
+5 | Toast at dinner | Give a short toast at a dinner with people you don't all know.
+5 | Lead the game | Propose and run a game at a party.
+3C | Board game | Ask someone you find attractive to join your team for a game.
+3C | Wedding dance | At a wedding, ask someone you find attractive to dance.
+4C | Dinner neighbour | At a dinner, talk with someone you find attractive for the whole course.
+3D | Tag team | At an event, each of you introduces the other to one person you know.
+4D | Join the table | Together, ask a table at an event if you can join them.
+# --- batch 3
+1 | The playlist | Ask the host if you can add a song to the playlist.
+2 | Their drink | Ask someone what they're drinking and if it's good.
+2 | Where's the party next? | Ask a group what they're doing after.
+2 | The photo | Offer to take a group photo for people at the event.
+3 | Story time | Ask someone for the best thing that happened to them this year.
+3 | The dance circle | Join a dance circle that's already going.
+3 | Teach a game | Teach a card or a board game to people who don't know it.
+4 | The after | Propose to a few people you met to go somewhere together after.
+5 | Name everyone | Learn the name of everyone in a group of at least six, and use them.
+2D | Name race | Each of you learns as many new names as you can in thirty minutes. Compare.
+3D | Cross-introduce | Each of you introduces the other to someone you met tonight.
+3D | Kitchen duo | Together, start a conversation with whoever's in the kitchen.
+4D | Host's helpers | Together, offer the host to take care of the music or the drinks for an hour, and meet people while doing it.
