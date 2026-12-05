@@ -1,41 +1,103 @@
-// Side quests: say where you are, tap the card. Flirt cards come with the "meet" goal (no switch);
-// Fun and "with a friend" sit in a folded Options. After a "didn't go", the next draw is a notch easier (game.js).
+// Side quests: tick where you are (or will be today), alone or with a friend, draw a hand of cards
+// (one per place). No reroll: a card leaves the hand only when you play it (yes, no or didn't go), and a new
+// one takes its place. Cards left in your hand come back another day (game.js backlog). After a "didn't go",
+// the next card is a notch easier. Flirt cards come with the "meet" goal.
 const PLACES = ["any", "class", "library", "cafe", "street", "shop", "transport", "party", "gym", "home"];
-const playOpts = { place: "any", duo: false, tone: "serious" };
-try { const p = localStorage.getItem("playPlace"); if (PLACES.includes(p)) playOpts.place = p; } catch (_) {}
-let rerollUsed = false;
+const PICKABLE = PLACES.slice(1);
+const playOpts = { places: ["street", "cafe", "transport"], duo: false };
+try {
+  const saved = JSON.parse(localStorage.getItem("playPlaces") || "null");
+  if (Array.isArray(saved) && saved.length && saved.every(p => PICKABLE.includes(p))) playOpts.places = saved;
+} catch (_) {}
+let openId = null;   // card of the hand shown big
+const pick = list => list[Math.floor(Math.random() * list.length)];
 
-function chip(label, active, onclick, attrs = {}) {
-  return h("button", { class: `chip${active ? " active" : ""}`, "aria-pressed": String(active), onclick, ...attrs }, label);
-}
+const savePlaces = () => { try { localStorage.setItem("playPlaces", JSON.stringify(playOpts.places)); } catch (_) {} };
+const handSize = () => state.data.draw?.hand_size || 3;
+const hand = () => state.attempts.filter(a => a.day === Game.today() && Game.isSit(a) && !a.result).sort(Game.byTime);
 
-const drawOpts = () => ({ ...playOpts, crush: state.me.goal === "ease" ? false : "any" });
-
-function placePicker() {
-  const set = p => () => { playOpts.place = p; try { localStorage.setItem("playPlace", p); } catch (_) {} renderPlay(); };
-  return h("div", { class: "play-chips" },
-    h("p", { class: "opt-label center" }, "Where are you?"),
-    h("div", { class: "chip-row" }, PLACES.map(p => chip(p === "any" ? "Anywhere" : PLACE_LABEL[p], playOpts.place === p, set(p)))));
-}
-
-function playOptions() {
-  const toggle = (label, sub, on, set) => {
-    const input = h("input", { type: "checkbox", checked: on, onchange: e => { set(e.target.checked); renderPlay(); } });
-    return h("label", { class: "switch opt" }, input, h("span", { class: "slider" }), h("span", {}, h("b", {}, label), h("small", {}, sub)));
-  };
-  const open = playOpts.duo || playOpts.tone === "fun";
-  return h("details", { class: "play-more", open },
-    h("summary", {}, "Options"),
-    h("div", { class: "opts" },
-      toggle("With a friend", "Cards for two: you both do it", playOpts.duo, v => (playOpts.duo = v)),
-      toggle("Fun cards", "Lighter, more playful asks", playOpts.tone === "fun", v => (playOpts.tone = v ? "fun" : "serious"))));
-}
-
-async function drawPlayCard(exclude = null) {
-  const card = Game.drawSituation(state.cards, state.attempts, state.R, state.data, { ...drawOpts(), exclude });
-  if (!card) { alert("No card for this place yet. Try Anywhere."); return null; }
-  await createAttempt(card, "situation", playOpts.duo);
+// One card for the ticked place with the fewest cards in hand (ties at random), never a card already drawn today
+async function drawOne() {
+  const order = playOpts.places.length ? playOpts.places : ["any"];
+  const inHand = p => hand().filter(a => cardFor(a).place === p).length;
+  const least = Math.min(...order.map(inHand));
+  const place = pick(order.filter(p => inHand(p) === least));
+  const opts = { duo: playOpts.duo, crush: state.me.goal === "ease" ? false : "any" };
+  const card = Game.drawSituation(state.cards, state.attempts, state.R, state.data, { ...opts, places: [place] })
+    || Game.drawSituation(state.cards, state.attempts, state.R, state.data, { ...opts, places: order })
+    || Game.drawSituation(state.cards, state.attempts, state.R, state.data, { ...opts, places: ["any"] });
+  if (card) await createAttempt(card, "situation", playOpts.duo);
   return card;
+}
+
+async function fillHand() {
+  while (hand().length < handSize()) if (!(await drawOne())) break;
+}
+
+// Place tiles: a grid, tap to tick / untick (no sideways scrolling)
+function placeGrid(onChange) {
+  return h("div", { class: "place-grid", role: "group", "aria-label": "Places" }, PICKABLE.map(p => {
+    const on = playOpts.places.includes(p);
+    return h("button", {
+      class: `place-tile${on ? " on" : ""}`, "aria-pressed": String(on),
+      onclick: () => {
+        playOpts.places = on ? playOpts.places.filter(x => x !== p) : [...playOpts.places, p];
+        savePlaces();
+        onChange();
+      },
+    }, PLACE_LABEL[p]);
+  }));
+}
+
+function duoSwitch(onChange) {
+  const input = h("input", { type: "checkbox", checked: playOpts.duo, onchange: e => { playOpts.duo = e.target.checked; onChange(); } });
+  return h("label", { class: "switch opt" }, input, h("span", { class: "slider" }),
+    h("span", {}, h("b", {}, "With a friend"), h("small", {}, "Cards you do together, or side by side")));
+}
+
+function setupPanel() {
+  const draw = h("button", {
+    class: "draw-btn", disabled: !playOpts.places.length,
+    onclick: async e => {
+      e.currentTarget.disabled = true;
+      try { await fillHand(); } catch (err) { alert(errorText(err)); }
+      renderPlay();
+    },
+  }, `Draw my hand · ${handSize()} cards`);
+  return h("section", { class: "play-setup" },
+    h("p", { class: "opt-label" }, "Where are you, or where will you be today?"),
+    placeGrid(renderPlay),
+    h("div", { class: "opts" }, duoSwitch(renderPlay)),
+    draw,
+    h("p", { class: "muted small center" }, "No rerolls: a card leaves your hand when you play it. Cards you leave come back another day."));
+}
+
+// The hand: small cards; the open one is shown big with its result buttons
+function handView(cards) {
+  const open = cards.find(a => a.id === openId) || cards[0];
+  openId = open.id;
+  const mini = a => {
+    const c = cardFor(a), d = c.difficulty;
+    return h("button", { class: `mini-card suit-${d}${a.id === open.id ? " on" : ""}`, onclick: () => { openId = a.id; renderPlay(); } },
+      h("span", { class: "mini-corner" }, h("b", {}, String(d)), h("span", {}, SUITS[d].symbol)),
+      h("span", { class: "mini-title" }, c.title),
+      h("span", { class: "mini-place" }, c.place ? PLACE_LABEL[c.place] : ""));
+  };
+  const afterPlay = async () => {
+    openId = null;
+    refreshRating();
+    try { await fillHand(); } catch (err) { alert(errorText(err)); }
+    renderPlay();
+  };
+  const where = h("details", { class: "play-more" },
+    h("summary", {}, `${playOpts.places.map(p => PLACE_LABEL[p]).join(" · ") || "No place"}${playOpts.duo ? " · with a friend" : ""} — change`),
+    h("p", { class: "muted small" }, "Changes apply to the next cards you draw."),
+    placeGrid(renderPlay), h("div", { class: "opts" }, duoSwitch(renderPlay)));
+  return [
+    h("div", { class: "hand", role: "list" }, cards.map(mini)),
+    faceUpCard(open, afterPlay),
+    where,
+  ];
 }
 
 function dayNote(doneCount) {
@@ -44,33 +106,12 @@ function dayNote(doneCount) {
 }
 
 async function renderPlay() {
-  const now = Game.today();
-  const todays = state.attempts.filter(a => a.day === now && Game.isSit(a));
-  const pending = todays.find(a => !a.result);
-  const doneCount = todays.filter(Game.isDone).length;
-
-  let main;
-  if (pending) {
-    const reroll = !rerollUsed
-      ? h("button", {
-          class: "link-btn",
-          onclick: async () => {
-            rerollUsed = true;
-            await deleteAttempt(pending);
-            await drawPlayCard(pending.challenge_id);
-            renderPlay();
-          },
-        }, "Another card (once)")
-      : null;
-    main = faceUpCard(pending, () => { rerollUsed = false; refreshRating(); renderPlay(); }, reroll);
-  } else {
-    main = [placePicker(), ...faceDownCard("Tap to draw", drawPlayCard, renderPlay), playOptions()];
-  }
-
+  const todays = state.attempts.filter(a => a.day === Game.today() && Game.isSit(a));
+  const cards = hand();
   mount(el("view-play"),
     pageHead("Side quests", "Extra cards, wherever you are."),
     firstVisitTip("play"),
-    h("p", { class: "muted small center" }, dayNote(doneCount)),
-    main,
+    h("p", { class: "muted small center" }, dayNote(todays.filter(Game.isDone).length)),
+    cards.length ? handView(cards) : setupPanel(),
     resultList(todays));
 }

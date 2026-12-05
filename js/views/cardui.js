@@ -20,8 +20,8 @@ const CHOKE_LINES = [
   "You're not bad at this. You're early.",
   "Pick the next person you see. Don't negotiate with yourself.",
 ];
-const PLACE_LABEL = { class: "Class", library: "Library", cafe: "Café", street: "Street", shop: "Shop",
-                      transport: "Transport", party: "Party", gym: "Gym", home: "Home" };
+const PLACE_LABEL = { class: "Class", library: "Library", cafe: "Café", street: "Street & park", shop: "Shop",
+                      transport: "Transport", party: "Party", gym: "Gym", home: "Home & phone" };
 
 const corner = (d, pos) => h("div", { class: `corner ${pos}` }, h("b", {}, String(d)), h("span", {}, SUITS[d].symbol));
 
@@ -146,6 +146,16 @@ function guessRow(attempt, onPick, talk = false) {
 }
 const TALK_LABELS = { accepted: "Kept it going", rejected: "It died out" };
 
+// The guess is asked on the first cards, then only now and then (same answer for the same card on every render),
+// always on chapter tests. Enough to see the gap without turning it into a chore.
+function asksGuess(attempt) {
+  if (attempt.prediction != null) return true;
+  const G = state.data.guess || {};
+  if (state.attempts.filter(a => a.result).length < (G.always_first ?? 5)) return true;
+  if (cardFor(attempt).checkpoint) return true;
+  return Number(attempt.id) % (G.every || 3) === 0;
+}
+
 // Face-up card: guess, then the three result buttons; `extra` = small actions under them (Not today, Reroll)
 function faceUpCard(attempt, after, extra = null) {
   const talk = isTalkCard(cardFor(attempt));
@@ -153,7 +163,7 @@ function faceUpCard(attempt, after, extra = null) {
   const gains = Game.preview(state.R, attempt, state.data);
   const buttons = RESULTS.map(r => h("button", {
     class: r.cls,
-    disabled: r.guess && attempt.prediction == null,
+    disabled: r.guess && attempt.prediction == null && asksGuess(attempt),
     "data-guess": r.guess ? "1" : null,
     onclick: async e => {
       e.currentTarget.parentElement.querySelectorAll("button").forEach(b => (b.disabled = true));
@@ -164,7 +174,7 @@ function faceUpCard(attempt, after, extra = null) {
       after();
     },
   }, (talk && TALK_LABELS[r.key]) || r.label, h("small", {}, ` ${fmtPts(gains[r.key])}`)));
-  const guess = guessRow(attempt, () => buttons.forEach(b => { if (b.dataset.guess) b.disabled = false; }), talk);
+  const guess = asksGuess(attempt) ? guessRow(attempt, () => buttons.forEach(b => { if (b.dataset.guess) b.disabled = false; }), talk) : null;
   return [card, guess, h("div", { class: "actions" }, buttons), extra ? h("div", { class: "row center small-actions" }, extra) : null];
 }
 

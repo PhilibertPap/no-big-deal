@@ -5,7 +5,7 @@ const TOUR = [
     body: ["Every day: an easy warm-up, then today's card. Small real-life asks that get harder over the weeks.",
            "A no counts exactly like a yes. You asked: that's the win."] },
   { target: ".card", title: "Guess, go, tell",
-    body: ["Before going, guess the chance they say yes. Then do it for real and say honestly how it went.",
+    body: ["Go do it for real, then say honestly how it went. Now and then, you'll first guess the chance they say yes.",
            "Didn't go? Say so. The card stays until you do it."] },
   { target: ".tiles", title: "Yes rate",
     body: ["Your yes rate next to your guesses: most people guess far too low.",
@@ -14,7 +14,7 @@ const TOUR = [
 
 // ---- one-time tips, shown at the top of a tab on the first visit
 const HINTS = {
-  play: { title: "Side quests", text: "Extra cards, optional. Say where you are, tap the card. Two of them validate your day too." },
+  play: { title: "Side quests", text: "Tick where you are today and draw a hand. No rerolls: a card leaves your hand when you play it. Two side quests validate your day too." },
   journal: { title: "Journal", text: "A few lines on how it went: before, during, after. Private unless you tick “Share with team”." },
   team: { title: "Team", text: "Up to 7 friends. You see each other's week and shared journal entries. Invite friends with a link." },
 };

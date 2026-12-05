@@ -623,3 +623,20 @@ button.recap-chip:hover { background: var(--surface-3); filter: none; }
 .play-more { margin: 0.8rem auto 0; max-width: 420px; }
 .play-more summary { cursor: pointer; text-align: center; color: var(--muted); font-size: 0.88rem; font-weight: 700; }
 .play-chips .chip-row { margin-bottom: 0.9rem; }
+
+/* side quests: place grid, hand of cards */
+.play-setup { max-width: 460px; margin: 0 auto; }
+.place-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.45rem; margin: 0.5rem 0 0.8rem; }
+.place-tile { background: var(--surface); color: var(--fg); font-weight: 700; font-size: 0.88rem; padding: 0.8rem 0.4rem; border-radius: var(--r); border: 2px solid transparent; }
+.place-tile:hover { filter: none; border-color: var(--surface-2); }
+.place-tile.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--surface)); }
+.draw-btn { width: 100%; margin: 0.9rem 0 0.4rem; padding: 0.9rem; }
+.hand { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.45rem; margin: 0.4rem 0 1rem; }
+.mini-card { display: flex; flex-direction: column; align-items: flex-start; gap: 0.25rem; text-align: left; background: var(--surface); color: var(--fg); border-radius: var(--r); padding: 0.55rem 0.6rem; border: 2px solid transparent; font-weight: 400; min-height: 5.2rem; }
+.mini-card:hover { filter: none; border-color: var(--surface-2); }
+.mini-card.on { border-color: var(--accent); }
+.mini-corner { display: flex; gap: 0.25rem; align-items: center; font-size: 0.8rem; color: var(--muted); }
+.mini-corner b { font-family: var(--display); font-weight: 400; color: var(--fg); }
+.mini-title { font-weight: 700; font-size: 0.88rem; line-height: 1.2; }
+.mini-place { font-size: 0.75rem; color: var(--muted); margin-top: auto; }
+.play-more .place-grid { margin-top: 0.5rem; }

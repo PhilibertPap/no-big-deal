@@ -238,26 +238,27 @@ const Game = (() => {
     return weights.length - 1;
   }
 
-  // opts: { place: 'any' | <place>, duo (cards for two), crush: true | false | 'any' (mixed in, for the 'meet' goal),
-  //         tone: 'serious' | 'fun' }
+  // opts: { places: ['any' | <place>, ...] (or place), duo (cards for two),
+  //         crush: true | false | 'any' (mixed in, for the 'meet' goal) }. No more fun / serious split.
   function situationPool(cards, cfg, opts) {
     const base = cards.filter(c => c.mode === "situation" && c.active);
-    const inPlace = c => (opts.place === "any" ? cfg.anywhere.includes(c.place) : c.place === opts.place);
-    const match = c => c.tone === opts.tone && c.duo === !!opts.duo && (opts.crush === "any" || c.crush === !!opts.crush);
+    const places = opts.places || [opts.place || "any"];
+    const inPlace = c => places.includes(c.place) || (places.includes("any") && cfg.anywhere.includes(c.place));
+    const match = c => c.duo === !!opts.duo && (opts.crush === "any" || c.crush === !!opts.crush);
     const filters = [c => inPlace(c) && match(c), match];  // relax the place only
     for (const f of filters) { const pool = base.filter(f); if (pool.length) return pool; }
     return [];
   }
 
   function drawSituation(cards, attempts, R, cfg, opts, now = today()) {
-    const all = situationPool(cards, cfg, opts);
-    const pool = all.filter(x => x.id !== opts.exclude).length ? all.filter(x => x.id !== opts.exclude) : all;  // reroll: not the same card
+    const pool = situationPool(cards, cfg, opts);
     if (!pool.length) return null;
     const st = clone(R.st);
     idle(st, now, cfg.skill);
     const todayIds = new Set(attempts.filter(a => a.day === now).map(a => a.challenge_id));
     const doneIds = new Set(attempts.filter(isDone).map(a => a.challenge_id));
-    const chokedIds = new Set(attempts.filter(a => a.result === "choked" && a.day !== now).map(a => a.challenge_id));
+    // Back in the deck: cards you didn't go for, and cards left in your hand on an earlier day
+    const chokedIds = new Set(attempts.filter(a => a.day !== now && isSit(a) && (a.result === "choked" || !a.result)).map(a => a.challenge_id));
     const c = comfort(st, cfg);
     const backlog = pool.filter(x => chokedIds.has(x.id) && !doneIds.has(x.id) && !todayIds.has(x.id) && Math.abs(x.difficulty - c) <= 1);
     if (backlog.length && Math.random() < cfg.draw.backlog_chance) return pick(backlog);

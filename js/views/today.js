@@ -60,7 +60,7 @@ function collectedCard(attempt) {
 // After the scripted path: a fresh card every day, drawn around your level
 function season2Card() {
   return Game.drawSituation(state.cards, state.attempts, state.R, state.data,
-    { place: "any", duo: false, crush: state.me.goal !== "ease" && Math.random() < 0.35, tone: "serious" });
+    { places: ["any"], duo: false, crush: state.me.goal !== "ease" && Math.random() < 0.35 });
 }
 
 const slotLabel = text => h("p", { class: "eyebrow center slot-label" }, text);
