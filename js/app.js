@@ -34,7 +34,8 @@ function renderStats(tab) {
 
 // Card content for an attempt (catalogue, falling back to what the attempt stored)
 function cardFor(attempt) {
-  const c = state.cards.find(c => c.id === attempt.challenge_id);
+  const c = state.cards.find(c => c.id === attempt.challenge_id)
+    || (state.data.intake_cards || []).map(c => ({ ...c, mode: "intake" })).find(c => c.id === attempt.challenge_id);
   return c || { title: attempt.title, body: "", difficulty: attempt.difficulty };
 }
 
@@ -60,7 +61,8 @@ async function render() {
     state.me = await getProfile();
     if (!state.me) { showInviteBanner(); return showScreen("auth"); }
     document.querySelectorAll(".js-username").forEach(e => (e.textContent = state.me.username));
-    if (!state.me.approved) { showInviteBanner(); return showScreen("pending"); }
+    if (!state.me.approved) { showInviteBanner(); showScreen("pending"); return renderIntake(); }
+    await syncCard0().catch(err => console.warn("card 0 sync", err));
     await loadData();
     el("player-nav").hidden = state.me.is_admin;
     el("admin-nav").hidden = !state.me.is_admin;

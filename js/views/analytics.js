@@ -9,11 +9,21 @@ function refreshViz() {
     VIZ[k] = cs.getPropertyValue(`--viz-${k}`).trim();
 }
 refreshViz();
-const STATE_LABEL = { choked: "Choked", accepted: "Yes", rejected: "Rejected" };
+const STATE_LABEL = RESULT_LABEL;
 const ANALYTICS_TABS = ["Week", "Heatmap", "Rating", "Stats"];
 const fmtNum = n => n.toLocaleString("en-GB");
 
 function refreshRating() { state.R = Game.replay(state.attempts, state.data); }
+
+// Guess vs reality: average guessed chance of a yes, and the real share of yes (cards where you went)
+const pctText = (x, y) => (y ? `${Math.round((100 * x) / y)}%` : "—");
+const yesRate = list => { const went = list.filter(Game.isDone); return pctText(went.filter(a => a.result === "accepted").length, went.length); };
+function avgGuess(list) {
+  const g = list.filter(a => Game.isDone(a) && a.prediction != null);
+  return g.length ? `${Math.round(g.reduce((s, a) => s + a.prediction, 0) / g.length)}%` : "—";
+}
+// Next milestone for the no's counter
+const nextMilestone = n => (state.data.guess?.no_milestones || []).find(m => m > n);
 
 // ---- tooltip (single, shared)
 const tip = (() => {
@@ -74,9 +84,7 @@ function statTiles() {
   const now = Game.today();
   const todays = state.attempts.filter(a => a.day === now && a.result);
   const todayDelta = todays.reduce((s, a) => s + (state.R.deltas[a.id] || 0), 0);
-  const week = [...Array(7)].map((_, i) => Game.addDays(now, i - 6));
-  const validated = Game.validatedDays(state.attempts);
-  const weekCount = week.filter(d => validated.has(d)).length;
+  const guessed = state.attempts.some(a => Game.isDone(a) && a.prediction != null);
   const deltaCls = todayDelta > 0 ? "up" : todayDelta < 0 ? "down" : "";
 
   const tile = (label, value, sub, subCls = "") =>
@@ -86,7 +94,7 @@ function statTiles() {
   return h("div", { class: "tiles" },
     tile("Rating", fmtNum(state.R.st.rating), todays.length ? `${fmtPts(todayDelta)} today` : "—", deltaCls),
     tile("Streak", `${streak().current}`, `best ${streak().best}${streak().freezes ? ` · ❄ ${streak().freezes}` : ""}`),
-    tile("This week", `${weekCount}/7`, "days validated"));
+    tile("Yes rate", yesRate(state.attempts), guessed ? `you guessed ${avgGuess(state.attempts)}` : "when you asked"));
 }
 
 // ---- tabs
@@ -112,7 +120,7 @@ function analyticsTabs() {
 
 function legend() {
   return h("div", { class: "legend" },
-    [["empty", "No card"], ["choked", "Choked"], ["accepted", "Yes"], ["rejected", "Rejected"]].map(([k, label]) =>
+    [["empty", "No card"], ["choked", RESULT_LABEL.choked], ["accepted", "Yes"], ["rejected", "No"]].map(([k, label]) =>
       h("span", {}, h("i", { class: "swatch", style: `background:${VIZ[k]}` }), label)));
 }
 
@@ -134,7 +142,7 @@ function weekView(states) {
         h("span", { class: "muted small" }, fmtDay(d, { weekday: "narrow" })));
     })),
     h("p", { class: "muted small center" },
-      `${validated}/7 days · ${rejections} rejection${rejections === 1 ? "" : "s"} · ${fmtPts(gained)} rating`),
+      `${validated}/7 days · ${rejections} no${rejections === 1 ? "" : "'s"} · ${fmtPts(gained)} rating`),
     legend(),
   ];
 }
@@ -249,9 +257,11 @@ function statsView() {
 
   const rows = [
     ["Cards played", a.length],
-    ["Rejected · Yes · Choked", `${count("rejected")} · ${count("accepted")} · ${count("choked")}`],
+    ["No · Yes · Didn't go", `${count("rejected")} · ${count("accepted")} · ${count("choked")}`],
     ["Went for it", pct(done, a.length)],
-    ["Rejection rate (when you went)", pct(count("rejected"), done)],
+    ["Yes rate (when you asked)", pct(count("accepted"), done)],
+    ["Your average guess", avgGuess(a)],
+    ["No's collected", nextMilestone(count("rejected")) ? `${count("rejected")} · next ${nextMilestone(count("rejected"))}` : count("rejected")],
     ["Avg difficulty, last 14 days", avgDiff],
     ["Median time from draw to done", median == null ? "—" : fmtMin(median)],
     ["Days validated", Game.validatedDays(state.attempts).size],

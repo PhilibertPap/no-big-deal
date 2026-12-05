@@ -59,10 +59,24 @@ function adminAction(label, cls, fn) {
   }, label);
 }
 
+// Onboarding answers (filled while waiting for approval)
+function card0Text(u) {
+  const c = u.intake && u.intake.card0;
+  if (!c) return "—";
+  if (!c.result) return `${c.title} · not played yet`;
+  return `${c.title} · ${RESULT_LABEL[c.result]}${c.prediction != null ? ` (guessed ${c.prediction}%)` : ""}`;
+}
+function intakeText(u) {
+  const I = u.intake || {};
+  if (!I.track) return "Onboarding not started";
+  return [TRACK_LABEL[I.track], GOAL_LABEL[I.goal], I.where ? `at ${I.where}` : null, `card 0: ${card0Text(u)}`].filter(Boolean).join(" · ");
+}
+
 function pendingRow(u) {
   return h("div", { class: "pending-row" },
     avatar(u.username),
-    h("div", { class: "grow" }, h("strong", {}, u.username), h("div", { class: "muted small" }, `signed up ${ago(u.created_at)}`)),
+    h("div", { class: "grow" }, h("strong", {}, u.username), h("div", { class: "muted small" }, `signed up ${ago(u.created_at)}`),
+      h("div", { class: "muted small" }, intakeText(u))),
     adminAction("Approve", "", () => q(sb.rpc("approve_user", { target: u.id }))),
     adminAction("Refuse", "secondary", async () => {
       if (!confirm(`Refuse and delete the account "${u.username}"?`)) throw new Error("Cancelled");
@@ -118,15 +132,18 @@ function userDetails(u, mine, st, cards, R) {
         ["Last seen", fmtDate(u.last_seen_at)],
         ["Entries shared by default", u.is_public ? "yes" : "no"],
         ["Tutorial done", u.onboarded ? "yes" : "no"],
+        ["Path · goal", `${TRACK_LABEL[u.track] || "—"} · ${GOAL_LABEL[u.goal] || "—"}`],
+        ["Card 0", card0Text(u)],
       ])),
       h("section", {}, h("h4", {}, "Game"), kv([
         ["Rating", fmtNum(R.st.rating)],
         ["Streak · best · freezes", `${streak(mine).current} · ${streak(mine).best} · ${streak(mine).freezes}`],
         ["Days validated", Game.validatedDays(mine).size],
         ["Cards played", res.length],
-        ["Rejected · Yes · Choked", `${c("rejected")} · ${c("accepted")} · ${c("choked")}`],
+        ["No · Yes · Didn't go", `${c("rejected")} · ${c("accepted")} · ${c("choked")}`],
         ["Went for it", pct(done, res.length)],
-        ["Rejection rate", pct(c("rejected"), done)],
+        ["Yes rate", pct(c("accepted"), done)],
+        ["Avg guess", avgGuess(mine)],
         ["Avg difficulty (14 d)", recent.length ? (recent.reduce((s, a) => s + a.difficulty, 0) / recent.length).toFixed(1) : "—"],
         ["Median draw → done", fmtMin(median)],
       ])),
@@ -237,7 +254,7 @@ function resultsBar(attempts) {
   const since = Game.addDays(Game.today(), -29);
   const res = attempts.filter(a => a.result && a.day >= since);
   if (!res.length) return h("p", { class: "muted small" }, "No cards played in the last 30 days.");
-  const parts = [["rejected", "Rejected", VIZ["ink-rejected"]], ["accepted", "Yes", VIZ["ink-accepted"]], ["choked", "Choked", VIZ["ink-choked"]]]
+  const parts = [["rejected", "No", VIZ["ink-rejected"]], ["accepted", "Yes", VIZ["ink-accepted"]], ["choked", RESULT_LABEL.choked, VIZ["ink-choked"]]]
     .map(([k, label, ink]) => ({ k, label, ink, n: res.filter(a => a.result === k).length }));
   return [
     h("div", { class: "segbar" }, parts.filter(p => p.n).map(p => {
@@ -256,10 +273,10 @@ function storyTool(u, mine) {
     const list = mine.filter(a => a.challenge_id === id && a.result);
     return list.find(a => a.result === "rejected") || list.find(a => a.result === "accepted") || list[0] || null;
   };
-  const S = Game.storyState(state.cards, mine);
+  const S = Game.storyState(state.cards, mine, Game.today(), null, u);
   const rows = story.map(c => {
     const cur = best(c.id);
-    const sel = h("select", {}, [["", "—"], ["rejected", "Rejected"], ["accepted", "Yes"], ["choked", "Choked"]]
+    const sel = h("select", {}, [["", "—"], ["rejected", "No"], ["accepted", "Yes"], ["choked", RESULT_LABEL.choked]]
       .map(([k, v]) => h("option", { value: k, selected: (cur?.result || "") === k }, v)));
     const date = h("input", { type: "date", value: cur?.day || Game.today() });
     const status = h("span", { class: "muted small" });

@@ -52,14 +52,14 @@ const isPublicLabel = publish => (publish.checked && !publish.disabled ? "Share"
 // Recap of a day: the story card (done, choked or not done) and up to 2 side quests. Tap to see the card.
 function dayRecap(day) {
   const resolved = state.attempts.filter(a => a.day === day && a.result).sort(Game.byTime);
-  const story = resolved.filter(a => !Game.isSit(a));
+  const story = resolved.filter(Game.isMain);
   const storyAttempt = story.find(Game.isDone) || story[story.length - 1];
-  const side = resolved.filter(Game.isSit);
+  const side = resolved.filter(a => !Game.isMain(a));  // warm-up + side quests
   const sideShown = [...side.filter(Game.isDone), ...side.filter(a => !Game.isDone(a))].slice(0, 2);
   return h("div", { class: "recap" },
     storyAttempt ? recapChip(storyAttempt, "Story")
       : h("div", { class: "chip-card chip-empty" }, h("span", { class: "recap-kind" }, "Story"), h("span", { class: "muted small" }, "Not done")),
-    sideShown.map(a => recapChip(a, "Side quest")),
+    sideShown.map(a => recapChip(a, Game.isWarmup(a) ? "Warm-up" : "Side quest")),
     side.length > 2 ? h("p", { class: "muted small recap-more" }, `+${side.length - 2} more side quest${side.length - 2 > 1 ? "s" : ""}`) : null);
 }
 

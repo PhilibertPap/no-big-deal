@@ -1,38 +1,46 @@
-// Play: optional situation cards. One big Draw; optional chips to fine-tune.
-const playOpts = { place: "any", duo: false, crush: false, tone: "serious" };
+// Side quests: say where you are, tap the card. Flirt cards come with the "meet" goal (no switch);
+// Fun and "with a friend" sit in a folded Options. After a "didn't go", the next draw is a notch easier (game.js).
 const PLACES = ["any", "class", "library", "cafe", "street", "shop", "transport", "party", "gym", "home"];
+const playOpts = { place: "any", duo: false, tone: "serious" };
+try { const p = localStorage.getItem("playPlace"); if (PLACES.includes(p)) playOpts.place = p; } catch (_) {}
 let rerollUsed = false;
 
 function chip(label, active, onclick, attrs = {}) {
   return h("button", { class: `chip${active ? " active" : ""}`, "aria-pressed": String(active), onclick, ...attrs }, label);
 }
 
-// Settings for the next draw: place (one), mode (Progress / Fun), two on/off options
-function playChips() {
-  const set = (k, v) => () => { playOpts[k] = v; renderPlay(); };
-  const toggle = (k, label, sub) => {
-    const input = h("input", { type: "checkbox", checked: playOpts[k], onchange: e => { playOpts[k] = e.target.checked; renderPlay(); } });
-    return h("label", { class: "switch opt" }, input, h("span", { class: "slider" }),
-      h("span", {}, h("b", {}, label), h("small", {}, sub)));
-  };
+const drawOpts = () => ({ ...playOpts, crush: state.me.goal === "ease" ? false : "any" });
+
+function placePicker() {
+  const set = p => () => { playOpts.place = p; try { localStorage.setItem("playPlace", p); } catch (_) {} renderPlay(); };
   return h("div", { class: "play-chips" },
-    h("p", { class: "opt-label" }, "Where are you?"),
-    h("div", { class: "chip-row scroll" }, PLACES.map(p => chip(p === "any" ? "Anywhere" : PLACE_LABEL[p], playOpts.place === p, set("place", p)))),
-    h("p", { class: "opt-label" }, "Mode"),
-    h("div", { class: "segmented", role: "radiogroup" },
-      [["serious", "Progress", "Real asks that make you better"], ["fun", "Fun", "Weird, absurd, harmless"]].map(([v, label, sub]) =>
-        h("button", { class: playOpts.tone === v ? "active" : "", role: "radio", "aria-checked": String(playOpts.tone === v), onclick: set("tone", v) },
-          h("b", {}, label), h("small", {}, sub)))),
+    h("p", { class: "opt-label center" }, "Where are you?"),
+    h("div", { class: "chip-row" }, PLACES.map(p => chip(p === "any" ? "Anywhere" : PLACE_LABEL[p], playOpts.place === p, set(p)))));
+}
+
+function playOptions() {
+  const toggle = (label, sub, on, set) => {
+    const input = h("input", { type: "checkbox", checked: on, onchange: e => { set(e.target.checked); renderPlay(); } });
+    return h("label", { class: "switch opt" }, input, h("span", { class: "slider" }), h("span", {}, h("b", {}, label), h("small", {}, sub)));
+  };
+  const open = playOpts.duo || playOpts.tone === "fun";
+  return h("details", { class: "play-more", open },
+    h("summary", {}, "Options"),
     h("div", { class: "opts" },
-      toggle("duo", "With a friend", "Cards for two: you both do it"),
-      toggle("crush", "Flirt", "Cards about someone you find attractive")));
+      toggle("With a friend", "Cards for two: you both do it", playOpts.duo, v => (playOpts.duo = v)),
+      toggle("Fun cards", "Lighter, more playful asks", playOpts.tone === "fun", v => (playOpts.tone = v ? "fun" : "serious"))));
 }
 
 async function drawPlayCard(exclude = null) {
-  const card = Game.drawSituation(state.cards, state.attempts, state.R, state.data, { ...playOpts, exclude });
-  if (!card) { alert("No card for these settings yet. Try another place."); return null; }
+  const card = Game.drawSituation(state.cards, state.attempts, state.R, state.data, { ...drawOpts(), exclude });
+  if (!card) { alert("No card for this place yet. Try Anywhere."); return null; }
   await createAttempt(card, "situation", playOpts.duo);
   return card;
+}
+
+function dayNote(doneCount) {
+  if (Game.validatedToday(state.attempts)) return doneCount ? `${doneCount} done today · day validated` : "Day validated";
+  return doneCount === 1 ? "1 done · one more validates your day" : "Two side quests validate your day";
 }
 
 async function renderPlay() {
@@ -40,9 +48,6 @@ async function renderPlay() {
   const todays = state.attempts.filter(a => a.day === now && Game.isSit(a));
   const pending = todays.find(a => !a.result);
   const doneCount = todays.filter(Game.isDone).length;
-  const note = doneCount >= 3
-    ? `Side quests: ${doneCount} done today. From now on each one earns only a few points — they still go in your deck.`
-    : `Side quests: ${doneCount} done today${doneCount === 1 ? " · one more validates the day" : ""}.`;
 
   let main;
   if (pending) {
@@ -55,20 +60,17 @@ async function renderPlay() {
             await drawPlayCard(pending.challenge_id);
             renderPlay();
           },
-        }, "Reroll (once)")
+        }, "Another card (once)")
       : null;
     main = faceUpCard(pending, () => { rerollUsed = false; refreshRating(); renderPlay(); }, reroll);
   } else {
-    main = [
-      ...faceDownCard("Tap to draw", drawPlayCard, renderPlay),
-      playChips(),
-    ];
+    main = [placePicker(), ...faceDownCard("Tap to draw", drawPlayCard, renderPlay), playOptions()];
   }
 
   mount(el("view-play"),
-    pageHead("Side quests", "Optional cards for wherever you are."),
+    pageHead("Side quests", "Extra cards, wherever you are."),
     firstVisitTip("play"),
+    h("p", { class: "muted small center" }, dayNote(doneCount)),
     main,
-    h("p", { class: "muted small center" }, note),
     resultList(todays));
 }

@@ -1,9 +1,9 @@
 {
-  "_doc": "Scoring and hidden-skill settings. Cards live in the database (table cards, seed in supabase/cards_seed.sql). situation_daily: share of points for the 1st, 2nd... side quest of the day; the last value repeats (never zero, so doing more is never useless).",
+  "_doc": "Scoring and hidden-skill settings. Cards live in the database (table cards, seed in supabase/cards_seed.sql). rejected_mult = accepted_mult: a no pays like a yes (what counts is asking). warmup_mult: share of points for the warm-up card. situation_daily: share of points for the 1st, 2nd... side quest of the day; the last value repeats (never zero). guess.options: the chances offered before a card; guess.no_milestones: no's counted in Stats. chapters: title + intro shown on Story (goal null = every goal). placement.order: onboarding answers to 'already easy', in chapter order.",
   "scoring": {
     "base": 100,
     "per_level": 15,
-    "rejected_mult": 2,
+    "rejected_mult": 1,
     "accepted_mult": 1,
     "challenge_min": 0.75,
     "challenge_max": 1.25,
@@ -24,7 +24,8 @@
       0.1,
       0.05
     ],
-    "situation_choke_mult": 0.5
+    "situation_choke_mult": 0.5,
+    "warmup_mult": 0.4
   },
   "skill": {
     "start": 0,
@@ -59,5 +60,146 @@
     "cafe",
     "transport",
     "home"
-  ]
+  ],
+  "guess": {
+    "options": [
+      10,
+      30,
+      50,
+      70,
+      90
+    ],
+    "no_milestones": [
+      10,
+      25,
+      50,
+      100,
+      250,
+      500,
+      1000
+    ]
+  },
+  "intake_cards": [
+    {
+      "id": "i-out-ask",
+      "where": "out",
+      "tracks": [
+        "dare",
+        "both"
+      ],
+      "difficulty": 1,
+      "title": "A real question",
+      "body": "Ask someone nearby something you'd normally look up on your phone: a street, a stop, a shop. Listen to the whole answer."
+    },
+    {
+      "id": "i-out-follow",
+      "where": "out",
+      "tracks": [
+        "talk"
+      ],
+      "difficulty": 2,
+      "title": "One more question",
+      "body": "Ask someone nearby something you'd normally look up on your phone. Then ask a second question about their answer."
+    },
+    {
+      "id": "i-class-ask",
+      "where": "class",
+      "tracks": [
+        "dare",
+        "both"
+      ],
+      "difficulty": 1,
+      "title": "Ask your neighbour",
+      "body": "Ask someone next to you something about the class or the work: a deadline, a point you missed, where something is."
+    },
+    {
+      "id": "i-class-why",
+      "where": "class",
+      "tracks": [
+        "talk"
+      ],
+      "difficulty": 2,
+      "title": "What do you think?",
+      "body": "Ask someone next to you what they think of the class or the project. Then ask why."
+    },
+    {
+      "id": "i-home-message",
+      "where": "home",
+      "tracks": [
+        "dare",
+        "both"
+      ],
+      "difficulty": 1,
+      "title": "Long time no talk",
+      "body": "Message someone you haven't talked to in months. Ask something real about their life, not just how they are. A reply counts as a yes."
+    },
+    {
+      "id": "i-home-call",
+      "where": "home",
+      "tracks": [
+        "talk"
+      ],
+      "difficulty": 2,
+      "title": "Call, don't text",
+      "body": "Call someone you haven't talked to in a while and keep it going for five minutes. If they pick up and talk, it's a yes."
+    }
+  ],
+  "chapters": [
+    {
+      "n": 1,
+      "goal": null,
+      "title": "Ask",
+      "intro": "Most people expect a no. In a study, people thought they'd have to ask about seven strangers to get one yes. It took two. This week: small asks with a real reason. Guess, go, compare."
+    },
+    {
+      "n": 2,
+      "goal": null,
+      "title": "Keep going",
+      "intro": "Asking is the easy part now. Conversations rarely end because the other person wants to leave. They end because nobody asks the second question. This week: one more question, then a few minutes."
+    },
+    {
+      "n": 3,
+      "goal": null,
+      "title": "No pretext",
+      "intro": "Until now you always had a reason to talk. That reason is a safety net, and safety nets keep the fear alive. This week you drop it. You'll notice almost nobody asks why you're talking to them."
+    },
+    {
+      "n": 4,
+      "goal": "meet",
+      "title": "Same moves, new person",
+      "intro": "Nothing new this week: the asks from chapters 1 and 2. Only the person changes. If it feels harder, that's the pressure you add, not the ask. Notice it, and go anyway."
+    },
+    {
+      "n": 5,
+      "goal": "meet",
+      "title": "Honest",
+      "intro": "No pretext this week, and little by little you say why you came. Stay relaxed and accept any answer: a no is about the moment, not about you. To them, you're a stranger."
+    },
+    {
+      "n": 6,
+      "goal": "meet",
+      "title": "What's next",
+      "intro": "Talking well and walking away is the last safety net. This week you ask for what comes next: a number, a coffee, a plan. A no still counts. You asked."
+    },
+    {
+      "n": 4,
+      "goal": "ease",
+      "title": "Groups",
+      "intro": "One person is fine now. Groups feel harder because there are more eyes. But people notice you far less than you think: they're busy with how they come across themselves."
+    },
+    {
+      "n": 5,
+      "goal": "ease",
+      "title": "Make plans",
+      "intro": "Good conversations end, and most never go further because nobody proposes anything. This week, you're the one who proposes."
+    }
+  ],
+  "placement": {
+    "order": [
+      "ask",
+      "chat",
+      "open",
+      "attract"
+    ]
+  }
 }

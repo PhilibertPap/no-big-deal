@@ -1,5 +1,6 @@
 // Shared bits used by several views
-const RESULT_LABEL = { rejected: "Rejected", accepted: "Yes", choked: "Choked" };
+// A no counts as much as a yes: what matters is that you asked
+const RESULT_LABEL = { rejected: "No", accepted: "Yes", choked: "Didn't go" };
 
 // One suit per difficulty: color + symbol (the symbol keeps it readable without color)
 const SUITS = {

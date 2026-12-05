@@ -1,11 +1,12 @@
 // Deck: the collection album. A card is collected once done (Rejected or Yes).
 async function renderDeck() {
   const col = Game.collection(state.attempts);
-  const S = Game.storyState(state.cards, state.attempts);
   const active = state.cards.filter(c => c.active);
+  const mine = c => Game.forPlayer(c, state.me);
   const sets = [
-    { name: "Story", cards: active.filter(c => c.mode === "story").sort((a, b) => a.day - b.day), story: true },
-    { name: "Sundays", cards: active.filter(c => c.mode === "sunday").sort((a, b) => a.week - b.week), story: true },
+    { name: "Story", cards: active.filter(c => c.mode === "story" && c.role !== "warmup" && mine(c)).sort((a, b) => a.day - b.day), story: true },
+    { name: "Warm-ups", cards: active.filter(c => c.mode === "story" && c.role === "warmup" && mine(c)).sort((a, b) => a.day - b.day), story: true },
+    { name: "Sundays", cards: active.filter(c => c.mode === "sunday" && mine(c)).sort((a, b) => a.week - b.week), story: true },
     ...PLACES.slice(1).map(p => ({ name: PLACE_LABEL[p], cards: active.filter(c => c.mode === "situation" && c.place === p)
       .sort((a, b) => a.difficulty - b.difficulty || a.title.localeCompare(b.title)) })),
   ].filter(s => s.cards.length);
@@ -18,7 +19,7 @@ async function renderDeck() {
     const hidden = !got;
     return h("div", {
       class: `deck-card suit-${c.difficulty}${got ? "" : " locked"}${got && got.rejected ? " shine" : ""}`,
-      title: got ? `${c.title} · done ${got.count}×${got.rejected ? " · rejected at least once" : ""}` : "Not collected yet",
+      title: got ? `${c.title} · done ${got.count}×${got.rejected ? " · got a no at least once" : ""}` : "Not collected yet",
     },
       h("div", { class: "deck-corner" }, h("b", {}, String(c.difficulty)), h("span", { class: "suit-mark" }, SUITS[c.difficulty].symbol)),
       h("span", { class: "deck-title" }, hidden ? "???" : c.title),

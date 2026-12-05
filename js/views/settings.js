@@ -57,6 +57,8 @@ async function renderSettings() {
       h("h3", {}, "Privacy"),
       h("label", { class: "switch" }, visibility, h("span", { class: "slider" }), h("span", {}, "Share journal entries with my team by default"))),
 
+    me.is_admin ? null : h("section", { class: "panel" }, h("h3", {}, "Your path"), pathSettings()),
+
     me.is_admin ? null : h("section", { class: "panel" }, h("h3", {}, "Stats"), statsTable()),
 
     h("section", { class: "panel" }, h("h3", {}, "Password"), pwdForm),
@@ -68,6 +70,32 @@ async function renderSettings() {
         h("button", { class: "secondary", onclick: logout }, "Log out"))));
 }
 
+// Path and goal: which story cards you get. Changing keeps the cards already done.
+function pathSettings() {
+  const select = (key, labels) => {
+    const s = h("select", { "aria-label": key === "track" ? "Path" : "Goal" },
+      h("option", { value: "", selected: !state.me[key] }, "—"),
+      Object.entries(labels).map(([v, l]) => h("option", { value: v, selected: state.me[key] === v }, l)));
+    s.addEventListener("change", async () => {
+      if (!s.value) return;
+      try { await q(sb.from("profiles").update({ [key]: s.value }).eq("id", state.me.id)); state.me[key] = s.value; }
+      catch (err) { alert(errorText(err)); }
+    });
+    return s;
+  };
+  const chapters = (state.data.chapters || []).filter(c => !c.goal || c.goal === (state.me.goal || "meet"));
+  const start = h("select", { "aria-label": "Start from chapter" },
+    chapters.map(c => h("option", { value: c.n, selected: (state.me.intake?.start || 1) === c.n }, `${c.n} · ${c.title}`)));
+  start.addEventListener("change", async () => {
+    try { await saveIntake({ start: Number(start.value) }); } catch (err) { alert(errorText(err)); }
+  });
+  return h("div", { class: "stack" },
+    h("label", {}, "What holds you back", select("track", TRACK_LABEL)),
+    h("label", {}, "Goal", select("goal", GOAL_LABEL)),
+    h("label", {}, "Start from chapter", start),
+    h("p", { class: "muted small" }, "Changes which story cards come next. Cards already done stay done."));
+}
+
 function statsTable() {
   const a = state.attempts;
   const resolved = a.filter(x => x.result);
@@ -77,9 +105,9 @@ function statsTable() {
     ["Best streak", streak().best],
     ["Streak freezes", streak().freezes],
     ["Days validated", Game.validatedDays(a).size],
-    ["Rejections", resolved.filter(x => x.result === "rejected").length],
+    ["No", resolved.filter(x => x.result === "rejected").length],
     ["Yes", resolved.filter(x => x.result === "accepted").length],
-    ["Choked", resolved.filter(x => x.result === "choked").length],
+    [RESULT_LABEL.choked, resolved.filter(x => x.result === "choked").length],
   ];
   return h("dl", { class: "kv" }, rows.map(([k, v]) => [h("dt", {}, k), h("dd", { class: "num" }, String(v))]));
 }

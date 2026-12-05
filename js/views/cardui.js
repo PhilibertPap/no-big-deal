@@ -1,9 +1,10 @@
 // Shared card UI: playing-card faces, flip, resolve buttons, choke message
 const FLIP_MS = 600;
+// Yes and no look the same and pay the same: what counts is asking. Both need a guess first.
 const RESULTS = [
-  { key: "rejected", label: "Rejected", cls: "btn-rejected" },
-  { key: "accepted", label: "They said yes", cls: "secondary" },
-  { key: "choked", label: "Choked", cls: "secondary btn-choked" },
+  { key: "accepted", label: "They said yes", cls: "btn-go", guess: true },
+  { key: "rejected", label: "They said no", cls: "btn-go", guess: true },
+  { key: "choked", label: "Didn't go", cls: "secondary btn-choked" },
 ];
 const CHOKE_LINES = [
   "The no you're scared of lasts three seconds. The regret lasts all evening.",
@@ -28,7 +29,8 @@ const corner = (d, pos) => h("div", { class: `corner ${pos}` }, h("b", {}, Strin
 // a coloured band with a 5-pip difficulty meter
 function cardFront(card) {
   const d = card.difficulty;
-  const kind = card.mode === "story" ? `Story · day ${card.day}` : card.mode === "sunday" ? "Sunday card"
+  const kind = card.mode === "intake" ? "First card" : card.mode === "story" && card.role === "warmup" ? "Warm-up"
+    : card.mode === "story" ? `Story · day ${card.day}` : card.mode === "sunday" ? "Sunday card"
     : card.place ? PLACE_LABEL[card.place] : "Side quest";
   const tags = [card.duo ? "Duo" : null, card.tone === "fun" ? "Fun" : null, card.crush && card.mode === "situation" ? "Flirt" : null].filter(Boolean);
   const long = (card.body || "").length + (card.tip || "").length > 150;
@@ -59,9 +61,9 @@ function cardEl(front, faceUp) {
       front || h("div", { class: "card-face card-front" })));
 }
 
-async function createAttempt(card, mode, duo = false) {
+async function createAttempt(card, mode, duo = false, role = "main") {
   const row = await q(sb.from("attempts").insert({
-    day: Game.today(), challenge_id: card.id, title: card.title, difficulty: card.difficulty, mode, duo,
+    day: Game.today(), challenge_id: card.id, title: card.title, difficulty: card.difficulty, mode, duo, role,
   }).select().single());
   state.attempts.push(row);
   return row;
@@ -118,12 +120,39 @@ function faceDownCard(label, onFlip, after) {
   return [card, h("p", { class: "muted center" }, label)];
 }
 
-// Face-up card with the three result buttons; `extra` = small actions under them (Not today, Reroll)
+// Before going: the player guesses the chance of a yes. Compared later with what really happened
+// (exposure works through the gap between what you expected and what you got).
+function guessRow(attempt, onPick) {
+  const opts = state.data.guess?.options || [10, 30, 50, 70, 90];
+  const chips = opts.map(p => h("button", {
+    class: `chip${attempt.prediction === p ? " active" : ""}`, "aria-pressed": String(attempt.prediction === p),
+    onclick: async e => {
+      const btn = e.currentTarget;
+      chips.forEach(c => (c.disabled = true));
+      try {
+        const row = await q(sb.from("attempts").update({ prediction: p }).eq("id", attempt.id).select().single());
+        Object.assign(attempt, row);
+        const i = state.attempts.findIndex(a => a.id === row.id);
+        if (i >= 0) state.attempts[i] = row;
+        chips.forEach(c => { c.classList.toggle("active", c === btn); c.setAttribute("aria-pressed", String(c === btn)); });
+        onPick();
+      } catch (err) { alert(errorText(err)); }
+      chips.forEach(c => (c.disabled = false));
+    },
+  }, `${p}%`));
+  return h("div", { class: "guess" },
+    h("p", { class: "guess-q" }, "Before you go: chance they say yes?"),
+    h("div", { class: "chip-row" }, chips));
+}
+
+// Face-up card: guess, then the three result buttons; `extra` = small actions under them (Not today, Reroll)
 function faceUpCard(attempt, after, extra = null) {
   const card = cardEl(cardFront(cardFor(attempt)), true);
   const gains = Game.preview(state.R, attempt, state.data);
   const buttons = RESULTS.map(r => h("button", {
     class: r.cls,
+    disabled: r.guess && attempt.prediction == null,
+    "data-guess": r.guess ? "1" : null,
     onclick: async e => {
       e.currentTarget.parentElement.querySelectorAll("button").forEach(b => (b.disabled = true));
       const delta = await resolveAttempt(attempt, r.key);
@@ -133,7 +162,8 @@ function faceUpCard(attempt, after, extra = null) {
       after();
     },
   }, r.label, h("small", {}, ` ${fmtPts(gains[r.key])}`)));
-  return [card, h("div", { class: "actions" }, buttons), extra ? h("div", { class: "row center small-actions" }, extra) : null];
+  const guess = guessRow(attempt, () => buttons.forEach(b => { if (b.dataset.guess) b.disabled = false; }));
+  return [card, guess, h("div", { class: "actions" }, buttons), extra ? h("div", { class: "row center small-actions" }, extra) : null];
 }
 
 function resultList(list) {
@@ -141,5 +171,6 @@ function resultList(list) {
   if (!done.length) return null;
   return h("ul", { class: "list" }, done.map(a =>
     h("li", {}, h("span", {}, suitBadge(a.difficulty), "  ", a.title),
-      h("span", { class: `muted res-${a.result}` }, `${RESULT_LABEL[a.result]} ${fmtPts(state.R.deltas[a.id] || 0)}`))));
+      h("span", { class: `muted res-${a.result}` },
+        `${RESULT_LABEL[a.result]}${a.prediction != null && Game.isDone(a) ? ` (guessed ${a.prediction}%)` : ""} ${fmtPts(state.R.deltas[a.id] || 0)}`))));
 }

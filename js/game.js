@@ -1,21 +1,27 @@
 // Pure game logic. No DOM.
 //
 // Two modes:
-//  - story: one scripted card a day (cards.mode = 'story', ordered by day; 'sunday' variants on Sundays)
+//  - story: a warm-up then the main card each day. Main cards are scripted (cards.mode = 'story', ordered by
+//    day; 'sunday' variants on Sundays), filtered by the player's path (track) and goal (no crush cards for
+//    'ease'). Warm-up = a scripted warm-up card for that day if any, else an easy everyday card drawn below
+//    the main card's level. Attempts: mode 'story', role 'warmup' | 'main'.
 //  - situation: optional cards drawn on the Play page (place, duo, tone, crush filters)
 //
-// Public rating: starts at 0, never below 0. Base = 100 + 15 per level, rejection pays double,
+// Public rating: starts at 0, never below 0. Base = 100 + 15 per level, a no pays like a yes,
 // a card harder than expected for you pays more (Elo-style), the story card gets a streak bonus.
 // Situation cards pay x0.4 with diminishing returns in the day (100/50/25/0 %); their chokes cost half.
 //
 // Hidden skill (theta, u): Glicko-like estimate used to pick situation cards and weight points.
 // Learns from both modes (situation weighted less, duo even less).
 //
-// Day validated = story card done, or 2 situation cards done. Streak freezes are earned
+// Warm-ups pay warmup_mult, cost like a side quest when you don't go, and don't validate the day.
+// Day validated = main story card done, or 2 situation cards done. Streak freezes are earned
 // (story checkpoints, every N situation cards) and spent automatically on a missed day.
 const Game = (() => {
   const isDone = a => a.result === "accepted" || a.result === "rejected";
   const isSit = a => a.mode === "situation";
+  const isWarmup = a => !isSit(a) && a.role === "warmup";
+  const isMain = a => !isSit(a) && a.role !== "warmup";
   const byTime = (a, b) => a.created_at.localeCompare(b.created_at);
   const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
   const pick = list => list[Math.floor(Math.random() * list.length)];
@@ -35,7 +41,7 @@ const Game = (() => {
     for (const a of attempts) {
       if (!isDone(a)) continue;
       if (isSit(a)) sit[a.day] = (sit[a.day] || 0) + 1;
-      else story.add(a.day);
+      else if (isMain(a)) story.add(a.day);
     }
     for (const [d, n] of Object.entries(sit)) if (n >= 2) story.add(d);
     return story;
@@ -70,27 +76,64 @@ const Game = (() => {
   }
 
   // ---- story progression
-  function storyState(cards, attempts, now = today(), skipped = null) {
-    const story = cards.filter(c => c.mode === "story" && c.active).sort((a, b) => a.day - b.day);
-    const done = new Set(attempts.filter(a => !isSit(a) && isDone(a)).map(a => a.challenge_id));
-    const remaining = story.filter(c => !done.has(c.id));
-    const doneToday = attempts.some(a => a.day === now && !isSit(a) && isDone(a));
+  // profile = { track, goal, start, testing }:
+  //  - cards of another path / goal are skipped (null on the card = every path / goal; no goal chosen = 'meet');
+  //    goal 'ease' also skips crush cards
+  //  - start: first chapter (cards.week) from the onboarding placement; earlier chapters are skipped
+  //  - a chapter whose checkpoint card is done is passed: its other cards are skipped ("test out")
+  //  - testing = a chapter number: today's card is that chapter's checkpoint (the test card)
+  const forPlayer = (c, profile = {}) =>
+    (!c.track || !profile.track || c.track === profile.track) &&
+    (!c.goal || c.goal === (profile.goal || "meet")) &&
+    (profile.goal !== "ease" || !c.crush);
+
+  function storyState(cards, attempts, now = today(), skipped = null, profile = {}) {
+    const story = cards.filter(c => c.mode === "story" && c.active && (c.role || "main") === "main" && forPlayer(c, profile))
+      .sort((a, b) => a.day - b.day);
+    const done = new Set(attempts.filter(a => isMain(a) && isDone(a)).map(a => a.challenge_id));
+    const passed = new Set(story.filter(c => c.checkpoint && done.has(c.id)).map(c => c.week));
+    const start = profile.start || 1;
+    const remaining = story.filter(c => !done.has(c.id) && c.week >= start && !passed.has(c.week));
+    const doneToday = attempts.some(a => a.day === now && isMain(a) && isDone(a));
     const next = remaining[0] || null;
-    let card = null, swapped = false;
+    const testCard = next && remaining.find(c => c.week === next.week && c.checkpoint);
+    let card = null, swapped = false, testing = false;
     if (!doneToday && next) {
-      if (isSunday(now)) {
-        card = cards.find(c => c.mode === "sunday" && c.active && c.week === next.week) || next;
+      if (profile.testing === next.week && testCard) { card = testCard; testing = true; }
+      else if (isSunday(now)) {
+        card = cards.find(c => c.mode === "sunday" && c.active && c.week === next.week && forPlayer(c, profile)) || next;
       } else if (skipped === next.id) {
         const alt = remaining.find(c => c.week === next.week && !c.checkpoint && c.id !== next.id);
         if (alt) { card = alt; swapped = true; }
         else card = next;
       } else card = next;
     }
-    const canSwap = !!(card && card.mode === "story" && !card.checkpoint && !swapped && !isSunday(now) &&
+    const canSwap = !!(card && card.mode === "story" && !card.checkpoint && !swapped && !testing && !isSunday(now) &&
       remaining.some(c => c.week === card.week && !c.checkpoint && c.id !== card.id));
-    return { story, remaining, card, doneToday, swapped, canSwap,
+    const canTest = !!(next && testCard && !testing && card && card.id !== testCard.id);
+    const chapterLeft = next ? remaining.filter(c => c.week === next.week).length : 0;
+    return { story, remaining, card, doneToday, swapped, canSwap, testing, canTest, chapterLeft,
              position: story.length - remaining.length + (doneToday ? 0 : 1), total: story.length,
              finished: remaining.length === 0, week: next ? next.week : null };
+  }
+
+  // Warm-up for today's main card: scripted for that day and path if any, else an easy everyday card
+  // (serious, solo, no crush, out of home) one level below the main card, not among recent cards.
+  function warmupFor(cards, attempts, main, cfg, profile = {}, now = today()) {
+    if (!main) return null;
+    const scripted = cards.filter(c => c.mode === "story" && c.active && c.role === "warmup" && c.day === main.day && forPlayer(c, profile));
+    if (scripted.length) return pick(scripted);
+    const cap = Math.max(1, main.difficulty - 1);
+    const places = cfg.anywhere.filter(p => p !== "home");
+    const recent = new Set([...attempts].sort(byTime).slice(-cfg.draw.avoid_recent).map(a => a.challenge_id));
+    const todayIds = new Set(attempts.filter(a => a.day === now).map(a => a.challenge_id));
+    const pool = cards.filter(c => c.mode === "situation" && c.active && c.tone === "serious" && !c.duo && !c.crush &&
+      places.includes(c.place) && c.difficulty <= cap && !todayIds.has(c.id));
+    const fresh = pool.filter(c => !recent.has(c.id));
+    const from = fresh.length ? fresh : pool;
+    if (!from.length) return null;
+    const top = Math.max(...from.map(c => c.difficulty));
+    return pick(from.filter(c => c.difficulty === top));
   }
 
   // ---- hidden skill (Glicko-like) + rating
@@ -118,16 +161,17 @@ const Game = (() => {
     const P = cfg.scoring, S = cfg.skill, d = a.difficulty;
     const p = expected(st, d, S);
     const base = P.base + P.per_level * (d - 1);
-    const sit = isSit(a);
+    const sit = isSit(a), warm = isWarmup(a);
     if (result === "choked") {
       const doneStory = st.storyByDay[a.day] || 0;
       let v = base * P.choke_mult * (0.5 + p);
-      if (sit) v *= P.situation_choke_mult;
+      if (sit || warm) v *= P.situation_choke_mult;
       else if (doneStory) v *= P.choke_extra_mult;
       return -Math.round(v);
     }
     const challenge = P.challenge_min + (P.challenge_max - P.challenge_min) * (1 - p);
     const res = result === "rejected" ? P.rejected_mult : P.accepted_mult;
+    if (warm) return Math.round(base * res * challenge * (P.warmup_mult ?? 0.4));
     if (sit) {
       const n = st.sitByDay[a.day] || 0;
       const k = P.situation_daily[Math.min(n, P.situation_daily.length - 1)];
@@ -147,13 +191,13 @@ const Game = (() => {
     st.rating = Math.max(0, st.rating + rawDelta(st, a, a.result, cfg));
     const X = isDone(a) ? 1 : 0;
     const fast = X && a.resolved_at && new Date(a.resolved_at) - new Date(a.created_at) <= S.fast_minutes * 60000;
-    const weight = isSit(a) ? (a.duo ? S.duo_weight : S.situation_weight) : 1;
+    const weight = isSit(a) ? (a.duo ? S.duo_weight : S.situation_weight) : isWarmup(a) ? S.situation_weight : 1;
     st.theta += S.k * (st.u / S.u_start) * weight * (fast ? S.fast_weight : 1) * (X - p);
     const surprise = Math.abs(X - p) > S.surprise && weight === 1;
     st.u = surprise ? Math.min(S.u_start, st.u * S.surprise_boost) : Math.max(S.u_min, st.u * (1 - (1 - S.u_decay) * weight));
     if (X) {
       if (isSit(a)) { st.sitByDay[a.day] = (st.sitByDay[a.day] || 0) + 1; if (st.sitByDay[a.day] >= 2) st.validated.add(a.day); }
-      else { st.storyByDay[a.day] = (st.storyByDay[a.day] || 0) + 1; st.validated.add(a.day); }
+      else if (isMain(a)) { st.storyByDay[a.day] = (st.storyByDay[a.day] || 0) + 1; st.validated.add(a.day); }
     }
     st.lastDay = a.day;
     return st.rating - before;
@@ -193,11 +237,12 @@ const Game = (() => {
     return weights.length - 1;
   }
 
-  // opts: { place: 'any' | <place>, duo (cards for two), crush (shown as Flirt), tone: 'serious' (Progress) | 'fun' }
+  // opts: { place: 'any' | <place>, duo (cards for two), crush: true | false | 'any' (mixed in, for the 'meet' goal),
+  //         tone: 'serious' | 'fun' }
   function situationPool(cards, cfg, opts) {
     const base = cards.filter(c => c.mode === "situation" && c.active);
     const inPlace = c => (opts.place === "any" ? cfg.anywhere.includes(c.place) : c.place === opts.place);
-    const match = c => c.tone === opts.tone && c.duo === !!opts.duo && c.crush === !!opts.crush;
+    const match = c => c.tone === opts.tone && c.duo === !!opts.duo && (opts.crush === "any" || c.crush === !!opts.crush);
     const filters = [c => inPlace(c) && match(c), match];  // relax the place only
     for (const f of filters) { const pool = base.filter(f); if (pool.length) return pool; }
     return [];
@@ -223,10 +268,14 @@ const Game = (() => {
     const notToday = pool.filter(x => !todayIds.has(x.id));
     const fresh = notToday.filter(x => !recent.has(x.id));
     const from = fresh.length ? fresh : notToday.length ? notToday : pool;
-    const levels = [...new Set(from.map(x => x.difficulty))].sort();
+    // Right after a "didn't go" on a side quest today: a notch easier than that card
+    const lastSit = [...attempts].filter(a => isSit(a) && a.day === now && a.result).sort(byTime).pop();
+    const cap = lastSit && lastSit.result === "choked" ? Math.max(1, lastSit.difficulty - 1) : 5;
+    const easier = from.filter(x => x.difficulty <= cap);
+    const levels = [...new Set((easier.length ? easier : from).map(x => x.difficulty))].sort();
     const weights = levels.map(d => Math.exp(-(((expected(st, d, S) - S.target_p) / S.target_width) ** 2)) + S.explore);
     const d = levels[weightedIndex(weights)];
-    return pick(from.filter(x => x.difficulty === d));
+    return pick(from.filter(x => x.difficulty === d));  // levels only holds allowed difficulties
   }
 
   // ---- collection
@@ -243,11 +292,11 @@ const Game = (() => {
   // Card of the day for summaries: the story card if any, else the first done card
   function dailyCard(dayAttempts) {
     const resolved = dayAttempts.filter(a => a.result).sort(byTime);
-    const story = resolved.filter(a => !isSit(a));
+    const story = resolved.filter(isMain);
     const card = story.find(isDone) || resolved.find(isDone) || story[0] || resolved[0] || null;
     return { card, more: resolved.length > 1 };
   }
 
-  return { today, addDays, daysBetween, isSunday, byTime, isDone, isSit, validatedDays, validatedToday, streakInfo,
-           storyState, replay, preview, comfort, expected, drawSituation, situationPool, collection, dailyCard };
+  return { today, addDays, daysBetween, isSunday, byTime, isDone, isSit, isWarmup, isMain, validatedDays, validatedToday, streakInfo,
+           storyState, forPlayer, warmupFor, replay, preview, comfort, expected, drawSituation, situationPool, collection, dailyCard };
 })();
