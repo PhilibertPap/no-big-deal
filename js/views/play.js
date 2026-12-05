@@ -12,6 +12,15 @@ try {
 let openId = null;   // card of the hand shown big
 const pick = list => list[Math.floor(Math.random() * list.length)];
 
+// Cards arrive face down: tap to flip, like the story card. Revealed ids are kept per device.
+const revKey = () => `revealed:${state.me.id}`;
+const revealed = () => { try { return new Set(JSON.parse(localStorage.getItem(revKey()) || "[]")); } catch (_) { return new Set(); } };
+function reveal(id) {
+  const ids = new Set([...revealed()].filter(x => hand().some(a => a.id === x)));
+  ids.add(id);
+  try { localStorage.setItem(revKey(), JSON.stringify([...ids])); } catch (_) {}
+}
+
 const savePlaces = () => { try { localStorage.setItem("playPlaces", JSON.stringify(playOpts.places)); } catch (_) {} };
 const handSize = () => state.data.draw?.hand_size || 3;
 const hand = () => state.attempts.filter(a => a.day === Game.today() && Game.isSit(a) && !a.result).sort(Game.byTime);
@@ -72,15 +81,17 @@ function setupPanel() {
     h("p", { class: "muted small center" }, "No rerolls: a card leaves your hand when you play it. Cards you leave come back another day."));
 }
 
-// The hand: small cards; the open one is shown big with its result buttons
+// The hand: small cards (face down until flipped); the open one is shown big
 function handView(cards) {
-  const open = cards.find(a => a.id === openId) || cards[0];
+  const rev = revealed();
+  const open = cards.find(a => a.id === openId) || cards.find(a => !rev.has(a.id)) || cards[0];
   openId = open.id;
   const mini = a => {
-    const c = cardFor(a), d = c.difficulty;
-    return h("button", { class: `mini-card suit-${d}${a.id === open.id ? " on" : ""}`, onclick: () => { openId = a.id; renderPlay(); } },
-      h("span", { class: "mini-corner" }, h("b", {}, String(d)), h("span", {}, SUITS[d].symbol)),
-      h("span", { class: "mini-title" }, c.title),
+    const c = cardFor(a), d = c.difficulty, up = rev.has(a.id);
+    const cls = `mini-card${up ? ` suit-${d}` : " back"}${a.id === open.id ? " on" : ""}`;
+    return h("button", { class: cls, onclick: () => { openId = a.id; renderPlay(); }, "aria-label": up ? c.title : "Card face down" },
+      up ? h("span", { class: "mini-corner" }, h("b", {}, String(d)), h("span", {}, SUITS[d].symbol)) : h("span", { class: "mini-corner" }, "?"),
+      h("span", { class: "mini-title" }, up ? c.title : "Face down"),
       h("span", { class: "mini-place" }, c.place ? PLACE_LABEL[c.place] : ""));
   };
   const afterPlay = async () => {
@@ -93,9 +104,12 @@ function handView(cards) {
     h("summary", {}, `${playOpts.places.map(p => PLACE_LABEL[p]).join(" · ") || "No place"}${playOpts.duo ? " · with a friend" : ""} — change`),
     h("p", { class: "muted small" }, "Changes apply to the next cards you draw."),
     placeGrid(renderPlay), h("div", { class: "opts" }, duoSwitch(renderPlay)));
+  const big = rev.has(open.id)
+    ? faceUpCard(open, afterPlay)
+    : faceDownCard("Tap to flip", async () => { reveal(open.id); return cardFor(open); }, renderPlay);
   return [
     h("div", { class: "hand", role: "list" }, cards.map(mini)),
-    faceUpCard(open, afterPlay),
+    big,
     where,
   ];
 }
