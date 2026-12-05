@@ -2,6 +2,19 @@
 // A no counts as much as a yes: what matters is that you asked
 const RESULT_LABEL = { rejected: "No", accepted: "Yes", choked: "Didn't go" };
 
+// Chapters for a player: matching goal and path; a path-specific chapter replaces the shared one
+function chaptersFor(goal, track) {
+  const g = goal || "meet", t = track || "both";
+  const fits = (state.data.chapters || []).filter(c => (!c.goal || c.goal === g) && (!c.track || c.track.split(",").includes(t)));
+  const byN = {};
+  for (const c of fits) if (!byN[c.n] || c.track) byN[c.n] = c;
+  return Object.values(byN).sort((a, b) => a.n - b.n);
+}
+
+// Conversation cards (kind 'talk') read differently from asks
+const isTalkCard = card => card && card.kind === "talk";
+const resultLabel = a => (isTalkCard(cardFor(a)) ? { accepted: "Kept going", rejected: "Died out", choked: RESULT_LABEL.choked } : RESULT_LABEL)[a.result];
+
 // One suit per difficulty: color + symbol (the symbol keeps it readable without color)
 const SUITS = {
   1: { name: "Green", symbol: "●" },

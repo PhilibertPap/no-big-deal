@@ -1,4 +1,5 @@
-# Story path v2 -> supabase/012_story_v2.sql (+ tools/story.json for previews)
+# Story path v2 -> supabase/013_story_tracks.sql (+ tools/story.json for previews)
+# (012_story_v2.sql was the first version of this output; 013 adds paths and conversation cards and is idempotent.)
 # Run: python3 tools/story.py
 #
 # Chapters (cards.week) of 7 days; each day = a warm-up (role 'warmup') + a main card; day 7 = checkpoint
@@ -6,13 +7,18 @@
 #   1 Ask · 2 Keep going · 3 No pretext           -> every player (goal null)
 #   4 Same moves, new person · 5 Honest · 6 What's next  -> goal 'meet' (crush cards)
 #   4 Groups · 5 Make plans                        -> goal 'ease'
+# Paths (cards.track, comma list, null = every path):
+#   chapter 2: 'Keep going' for both,talk · 'More people' for dare (approach volume, short exchanges)
+#   chapter 3: 'No pretext' for dare,both · 'Go deeper' for talk (follow-ups, self-disclosure, length)
+# kind 'talk' = a conversation to keep going: results read "Kept it going / It died out / Didn't go".
 # Rules for every card: claude/regles-cartes.md in the project (real reason, no show, no gimmick, honest).
-import json
+import json, re
 
 ATTR = "someone you find attractive"
 
-# (chapter, goal, crush_main, [(warmup title, body, d), (main title, body, d)] x 7, sunday (title, body, d))
+# (chapter, goal, crush_main, days, sunday[, track]): days = [((warmup title, body, d), (main title, body, d))] x 7
 CH = []
+TALK = re.compile(r"(?<!within )\b(two|three|five|ten)[ -]minutes?\b|keep (it|the conversation) going|keep talking|three questions in a row", re.I)
 
 CH.append((1, None, False, [
   (("Where is it?", "Ask a staff member where to find something you're looking for.", 1),
@@ -46,7 +52,7 @@ CH.append((2, None, False, [
    ("What do you think?", "Ask someone what they think of something you're both looking at or waiting for. Then ask why.", 3)),
   (("Two asks", "Two quick asks to two different people.", 2),
    ("Leave well", "Have a two-minute chat with a stranger, then end it properly: \"Nice talking to you, have a good day.\" Leaving well is part of it.", 3)),
-], ("Walk talk", "In a park or at a market, ask someone about their dog, their bike or what they're buying. Then one more question.", 2)))
+], ("Walk talk", "In a park or at a market, ask someone about their dog, their bike or what they're buying. Then one more question.", 2), "both,talk"))
 
 CH.append((3, None, False, [
   (("Question + follow-up", "Ask someone something, then a second question about their answer.", 2),
@@ -63,7 +69,41 @@ CH.append((3, None, False, [
    ("Join in", "Join two or three people who are already talking (a party, an event, a break) and say something. Stay five minutes.", 4)),
   (("Names, again", "Ask the name of someone you talk to today, and use it.", 2),
    ("Hi, I'm…", "Go up to a stranger with no pretext, introduce yourself, chat for two minutes and use their name when you leave.", 4)),
-], ("Bench", "Sit near someone in a park or on a bench and start a conversation.", 3)))
+], ("Bench", "Sit near someone in a park or on a bench and start a conversation.", 3), "dare,both"))
+
+CH.append((2, None, False, [
+  (("The way", "Ask someone the way somewhere.", 1),
+   ("Two in a row", "Ask two different strangers something within ten minutes of each other.", 2)),
+  (("Their pick", "Ask a staff member what they'd recommend.", 1),
+   ("Three kinds of people", "Ask something real to someone older than you, someone younger, and someone in a group.", 3)),
+  (("Is it free?", "Ask if a seat is free, and sit there.", 1),
+   ("Hands free", "Go into a shop or a café with no headphones and no phone in your hand, and ask the staff two questions.", 2)),
+  (("Your photo", "Ask a stranger to take your photo.", 1),
+   ("The busy one", "Politely ask something to someone who looks busy or serious.", 3)),
+  (("Two asks", "Two quick asks to two different people.", 2),
+   ("Five asks", "Five asks to five different people today. Any kind.", 3)),
+  (("Local tip", "Ask someone where they'd eat or have a coffee around here.", 1),
+   ("Five seconds", "Pick someone and ask them something within five seconds of deciding. No rehearsing.", 3)),
+  (("Three asks", "Three asks to three different people.", 2),
+   ("Ten in a day", "Ten asks to ten different people, in one day.", 4)),
+], ("Park round", "Ask three people in a park something real: a path, their dog's name, a good spot.", 2), "dare"))
+
+CH.append((3, None, False, [
+  (("Question + follow-up", "Ask someone something, then a second question about their answer.", 2),
+   ("Three follow-ups", "In a conversation, ask three questions in a row that each build on their last answer.", 3)),
+  (("Say what you see", "Make a remark to someone about something around you.", 2),
+   ("Why that?", "When someone tells you what they do or what they like, ask why they chose it, and listen to the whole answer.", 3)),
+  (("Their story", "Ask a staff member how long they've worked there.", 2),
+   ("Your turn", "After someone answers a question, share something real about you on the same topic, then ask another question.", 3)),
+  (("Remark + question", "Make a remark about something around you, then ask a question about it.", 2),
+   ("The detail", "Pick up a detail someone mentioned in passing and ask about it.", 3)),
+  (("Leave well", "End a conversation properly: \"Nice talking to you.\"", 2),
+   ("Five minutes", "Keep a conversation with someone new going for five minutes.", 4)),
+  (("Out of nothing", "Start a conversation with someone near you, no reason at all.", 3),
+   ("A real story", "Tell someone new a short story about something that happened to you this week, then ask about theirs.", 4)),
+  (("Question + follow-up", "Ask someone something, then a second question about their answer.", 2),
+   ("Ten minutes", "Have a ten-minute conversation with someone you just met, and end it well.", 4)),
+], ("Bench, longer", "Start a conversation on a bench or in a park and keep it going for five minutes.", 3), "talk"))
 
 CH.append((4, "meet", True, [
   (("The way", "Ask anyone the way somewhere.", 1),
@@ -151,16 +191,19 @@ CH.append((5, "ease", False, [
 ], ("The call", "Call someone you haven't talked to in months and suggest a plan.", 3)))
 
 rows = []
-for ch, goal, crush, days, sun in CH:
-    tag = f"c{ch}{(goal or '')[:1]}"
+for ch, goal, crush, days, sun, *rest in CH:
+    track = rest[0] if rest else None
+    tag = f"c{ch}{(goal or '')[:1]}" + ("" if not track or "," in track else track[0])
     for i, ((wt, wb, wd), (mt, mb, md)) in enumerate(days):
         day = (ch - 1) * 7 + i + 1
-        base = dict(mode="story", tip=None, place=None, duo=False, tone="serious", day=day, week=ch, active=True, track=None, goal=goal)
-        rows.append(dict(base, id=f"{tag}-d{day}w", title=wt, body=wb, difficulty=wd, crush=False, checkpoint=False, role="warmup"))
-        rows.append(dict(base, id=f"{tag}-d{day}m", title=mt, body=mb, difficulty=md, crush=crush and ATTR in mb, checkpoint=(i == 6), role="main"))
+        base = dict(mode="story", tip=None, place=None, duo=False, tone="serious", day=day, week=ch, active=True, track=track, goal=goal)
+        rows.append(dict(base, id=f"{tag}-d{day}w", title=wt, body=wb, difficulty=wd, crush=False, checkpoint=False, role="warmup", kind="ask"))
+        rows.append(dict(base, id=f"{tag}-d{day}m", title=mt, body=mb, difficulty=md, crush=crush and ATTR in mb, checkpoint=(i == 6), role="main",
+                         kind="talk" if TALK.search(mb) else "ask"))
     t, b, d = sun
     rows.append(dict(id=f"{tag}-sun", mode="sunday", title=t, body=b, difficulty=d, tip=None, place=None, duo=False, tone="serious",
-                     crush=crush and ATTR in b, day=None, week=ch, checkpoint=False, active=True, role="main", track=None, goal=goal))
+                     crush=crush and ATTR in b, day=None, week=ch, checkpoint=False, active=True, role="main", track=track, goal=goal,
+                     kind="talk" if TALK.search(b) else "ask"))
 
 ids = [r["id"] for r in rows]
 assert len(ids) == len(set(ids))
@@ -171,14 +214,20 @@ def q(v):
     if isinstance(v, int): return str(v)
     return "'" + str(v).replace("'", "''") + "'"
 
-cols = ["id", "mode", "title", "body", "tip", "difficulty", "place", "duo", "tone", "crush", "day", "week", "checkpoint", "active", "role", "track", "goal"]
-out = ["-- 012: story path v2 (generated by tools/story.py, do not edit by hand)",
-       "-- Chapters of 7 days, warm-up + main card each day, goal-specific chapters 4-6. Old story cards are hidden, not deleted.",
+cols = ["id", "mode", "title", "body", "tip", "difficulty", "place", "duo", "tone", "crush", "day", "week", "checkpoint", "active", "role", "track", "goal", "kind"]
+# Side quests that are conversations to keep going (not yes/no asks)
+SIT_TALK = ["s-transport-all-the-way", "s-street-bench-talk", "s-class-walk-out-together", "s-transport-two-stops"]
+out = ["-- 013: story paths + conversation cards (generated by tools/story.py, do not edit by hand). Safe to re-run.",
+       "-- track becomes a comma list (dare,both); kind 'talk' = keep a conversation going.",
        "alter table public.cards add column if not exists goal text check (goal in ('ease', 'meet'));",
+       "alter table public.cards add column if not exists kind text not null default 'ask' check (kind in ('ask', 'talk'));",
+       "alter table public.cards drop constraint if exists cards_track_check;",
+       "alter table public.cards add constraint cards_track_check check (track ~ '^(dare|talk|both)(,(dare|talk|both))*$');",
        "update public.cards set active = false where mode in ('story', 'sunday') and id !~ '^c[0-9]';",
+       "update public.cards set kind = 'talk' where id in (" + ", ".join(f"'{i}'" for i in SIT_TALK) + ");",
        f"insert into public.cards ({', '.join(cols)}) values"]
 out.append(",\n".join("  (" + ", ".join(q(r[c]) for c in cols) + ")" for r in rows))
 out.append("on conflict (id) do update set " + ", ".join(f"{c} = excluded.{c}" for c in cols if c != "id") + ", updated_at = now();")
-open("supabase/012_story_v2.sql", "w", encoding="utf-8").write("\n".join(out) + "\n")
+open("supabase/013_story_tracks.sql", "w", encoding="utf-8").write("\n".join(out) + "\n")
 json.dump(rows, open("tools/story.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print(len(rows), "story cards")

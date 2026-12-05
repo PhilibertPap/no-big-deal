@@ -35,7 +35,7 @@ function placementStart(I) {
   let s = 1;
   for (const k of order) { if (easy.includes(k) && (k !== "attract" || I.goal === "meet")) s++; else break; }
   if (I.track === "talk") s = Math.max(s, 2);
-  const last = Math.max(1, ...(state.data.chapters || []).filter(c => !c.goal || c.goal === (I.goal || "meet")).map(c => c.n));
+  const last = Math.max(1, ...chaptersFor(I.goal, I.track).map(c => c.n));
   return Math.min(s, last - 1);
 }
 

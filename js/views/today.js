@@ -12,7 +12,7 @@ const getTest = day => { try { return Number(localStorage.getItem(testKey(day)))
 const setTest = (day, week) => { try { week ? localStorage.setItem(testKey(day), String(week)) : localStorage.removeItem(testKey(day)); } catch (_) {} };
 const profileOf = (now = Game.today()) => ({ track: state.me.track, goal: state.me.goal, start: state.me.intake?.start, testing: getTest(now) });
 
-const chapterInfo = n => (state.data.chapters || []).find(c => c.n === n && (!c.goal || c.goal === (state.me.goal || "meet")));
+const chapterInfo = n => chaptersFor(state.me.goal, state.me.track).find(c => c.n === n);
 
 // Chapter title, day in the chapter, overall progress, chapter intro (open on its first day), test-out link
 function storyHeader(S, now, started) {
@@ -53,7 +53,7 @@ function collectedCard(attempt) {
       corner(d, "tl"),
       h("div", { class: "card-main center" },
         h("h2", {}, attempt.title),
-        h("p", { class: "card-result" }, RESULT_LABEL[attempt.result])),
+        h("p", { class: "card-result" }, resultLabel(attempt))),
       corner(d, "br"))));
 }
 

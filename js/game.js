@@ -77,13 +77,14 @@ const Game = (() => {
 
   // ---- story progression
   // profile = { track, goal, start, testing }:
-  //  - cards of another path / goal are skipped (null on the card = every path / goal; no goal chosen = 'meet');
+  //  - cards of another path / goal are skipped (card.track = comma list; null on the card = every path / goal;
+  //    no path chosen = 'both', no goal chosen = 'meet');
   //    goal 'ease' also skips crush cards
   //  - start: first chapter (cards.week) from the onboarding placement; earlier chapters are skipped
   //  - a chapter whose checkpoint card is done is passed: its other cards are skipped ("test out")
   //  - testing = a chapter number: today's card is that chapter's checkpoint (the test card)
   const forPlayer = (c, profile = {}) =>
-    (!c.track || !profile.track || c.track === profile.track) &&
+    (!c.track || c.track.split(",").includes(profile.track || "both")) &&
     (!c.goal || c.goal === (profile.goal || "meet")) &&
     (profile.goal !== "ease" || !c.crush);
 

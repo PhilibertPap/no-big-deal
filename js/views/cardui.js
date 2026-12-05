@@ -32,7 +32,7 @@ function cardFront(card) {
   const kind = card.mode === "intake" ? "First card" : card.mode === "story" && card.role === "warmup" ? "Warm-up"
     : card.mode === "story" ? `Story · day ${card.day}` : card.mode === "sunday" ? "Sunday card"
     : card.place ? PLACE_LABEL[card.place] : "Side quest";
-  const tags = [card.duo ? "Duo" : null, card.tone === "fun" ? "Fun" : null, card.crush && card.mode === "situation" ? "Flirt" : null].filter(Boolean);
+  const tags = [card.kind === "talk" ? "Conversation" : null, card.duo ? "Duo" : null, card.tone === "fun" ? "Fun" : null, card.crush && card.mode === "situation" ? "Flirt" : null].filter(Boolean);
   const long = (card.body || "").length + (card.tip || "").length > 150;
   return h("div", { class: `card-face card-front suit-${d}${long ? " long" : ""}` },
     cardBand(d, kind),
@@ -122,7 +122,7 @@ function faceDownCard(label, onFlip, after) {
 
 // Before going: the player guesses the chance of a yes. Compared later with what really happened
 // (exposure works through the gap between what you expected and what you got).
-function guessRow(attempt, onPick) {
+function guessRow(attempt, onPick, talk = false) {
   const opts = state.data.guess?.options || [10, 30, 50, 70, 90];
   const chips = opts.map(p => h("button", {
     class: `chip${attempt.prediction === p ? " active" : ""}`, "aria-pressed": String(attempt.prediction === p),
@@ -141,12 +141,14 @@ function guessRow(attempt, onPick) {
     },
   }, `${p}%`));
   return h("div", { class: "guess" },
-    h("p", { class: "guess-q" }, "Before you go: chance they say yes?"),
+    h("p", { class: "guess-q" }, talk ? "Before you go: chance it keeps going?" : "Before you go: chance they say yes?"),
     h("div", { class: "chip-row" }, chips));
 }
+const TALK_LABELS = { accepted: "Kept it going", rejected: "It died out" };
 
 // Face-up card: guess, then the three result buttons; `extra` = small actions under them (Not today, Reroll)
 function faceUpCard(attempt, after, extra = null) {
+  const talk = isTalkCard(cardFor(attempt));
   const card = cardEl(cardFront(cardFor(attempt)), true);
   const gains = Game.preview(state.R, attempt, state.data);
   const buttons = RESULTS.map(r => h("button", {
@@ -161,8 +163,8 @@ function faceUpCard(attempt, after, extra = null) {
       await wait(FLIP_MS);
       after();
     },
-  }, r.label, h("small", {}, ` ${fmtPts(gains[r.key])}`)));
-  const guess = guessRow(attempt, () => buttons.forEach(b => { if (b.dataset.guess) b.disabled = false; }));
+  }, (talk && TALK_LABELS[r.key]) || r.label, h("small", {}, ` ${fmtPts(gains[r.key])}`)));
+  const guess = guessRow(attempt, () => buttons.forEach(b => { if (b.dataset.guess) b.disabled = false; }), talk);
   return [card, guess, h("div", { class: "actions" }, buttons), extra ? h("div", { class: "row center small-actions" }, extra) : null];
 }
 
@@ -172,5 +174,5 @@ function resultList(list) {
   return h("ul", { class: "list" }, done.map(a =>
     h("li", {}, h("span", {}, suitBadge(a.difficulty), "  ", a.title),
       h("span", { class: `muted res-${a.result}` },
-        `${RESULT_LABEL[a.result]}${a.prediction != null && Game.isDone(a) ? ` (guessed ${a.prediction}%)` : ""} ${fmtPts(state.R.deltas[a.id] || 0)}`))));
+        `${resultLabel(a)}${a.prediction != null && Game.isDone(a) ? ` (guessed ${a.prediction}%)` : ""} ${fmtPts(state.R.deltas[a.id] || 0)}`))));
 }

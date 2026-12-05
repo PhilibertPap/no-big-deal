@@ -1,5 +1,5 @@
 {
-  "_doc": "Scoring and hidden-skill settings. Cards live in the database (table cards, seed in supabase/cards_seed.sql). rejected_mult = accepted_mult: a no pays like a yes (what counts is asking). warmup_mult: share of points for the warm-up card. situation_daily: share of points for the 1st, 2nd... side quest of the day; the last value repeats (never zero). guess.options: the chances offered before a card; guess.no_milestones: no's counted in Stats. chapters: title + intro shown on Story (goal null = every goal). placement.order: onboarding answers to 'already easy', in chapter order.",
+  "_doc": "Scoring and hidden-skill settings. Cards live in the database (table cards, seed in supabase/cards_seed.sql). rejected_mult = accepted_mult: a no pays like a yes (what counts is asking). warmup_mult: share of points for the warm-up card. situation_daily: share of points for the 1st, 2nd... side quest of the day; the last value repeats (never zero). guess.options: the chances offered before a card; guess.no_milestones: no's counted in Stats. chapters: title + intro shown on Story (goal null = every goal). placement.order: onboarding answers to 'already easy', in chapter order. A chapter with a track (comma list) replaces the shared one of the same number for that path.",
   "scoring": {
     "base": 100,
     "per_level": 15,
@@ -158,10 +158,24 @@
       "intro": "Asking is the easy part now. Conversations rarely end because the other person wants to leave. They end because nobody asks the second question. This week: one more question, then a few minutes."
     },
     {
+      "n": 2,
+      "goal": null,
+      "track": "dare",
+      "title": "More people",
+      "intro": "Talking is fine for you; walking up is what costs. The way through is volume: the more first moves you make, the cheaper each one gets. This week: more people, shorter exchanges."
+    },
+    {
       "n": 3,
       "goal": null,
       "title": "No pretext",
       "intro": "Until now you always had a reason to talk. That reason is a safety net, and safety nets keep the fear alive. This week you drop it. You'll notice almost nobody asks why you're talking to them."
+    },
+    {
+      "n": 3,
+      "goal": null,
+      "track": "talk",
+      "title": "Go deeper",
+      "intro": "You can start; it's the middle that dies. You don't need to be interesting for it to work. In studies, people who ask more questions, especially follow-ups about the last answer, are liked more. This week: questions about their answers, then a bit of you."
     },
     {
       "n": 4,

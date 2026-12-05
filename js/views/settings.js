@@ -83,7 +83,7 @@ function pathSettings() {
     });
     return s;
   };
-  const chapters = (state.data.chapters || []).filter(c => !c.goal || c.goal === (state.me.goal || "meet"));
+  const chapters = chaptersFor(state.me.goal, state.me.track);
   const start = h("select", { "aria-label": "Start from chapter" },
     chapters.map(c => h("option", { value: c.n, selected: (state.me.intake?.start || 1) === c.n }, `${c.n} · ${c.title}`)));
   start.addEventListener("change", async () => {
