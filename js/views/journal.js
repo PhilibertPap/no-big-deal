@@ -1,4 +1,5 @@
-// Journal: composer for today + timeline of all entries (no comments)
+// Journal (Idée 1.G): each day is a paper ticket: the cards played (stamped, with points and guesses), the total,
+// and that day's lines. Today's ticket sits on top with the composer.
 async function renderJournal() {
   const today = Game.today();
   const entries = await q(sb.from("recaps").select("id, day, body, is_public, created_at")
@@ -35,10 +36,9 @@ async function renderJournal() {
   mount(el("view-journal"),
     pageHead("Journal"),
     firstVisitTip("journal"),
+    dayTicket(today, entries.filter(e => e.day === today)),
     h("section", { class: "composer" },
-      h("div", { class: "composer-head" },
-        h("span", { class: "eyebrow" }, `Today · ${fmtDay(today, { weekday: "long", day: "numeric", month: "long" })}`)),
-      dayRecap(today),
+      h("div", { class: "composer-head" }, h("span", { class: "eyebrow" }, "Tonight's lines")),
       text,
       h("div", { class: "composer-foot" },
         h("label", { class: "switch" }, publish, h("span", { class: "slider" }), h("span", {}, "Share with team")),
@@ -49,26 +49,39 @@ async function renderJournal() {
 
 const isPublicLabel = publish => (publish.checked && !publish.disabled ? "Share" : "Save");
 
-// Recap of a day: the story card (done, choked or not done) and up to 2 side quests. Tap to see the card.
-function dayRecap(day) {
-  const resolved = state.attempts.filter(a => a.day === day && a.result).sort(Game.byTime);
-  const story = resolved.filter(Game.isMain);
-  const storyAttempt = story.find(Game.isDone) || story[story.length - 1];
-  const side = resolved.filter(a => !Game.isMain(a));  // warm-up + side quests
-  const sideShown = [...side.filter(Game.isDone), ...side.filter(a => !Game.isDone(a))].slice(0, 2);
-  return h("div", { class: "recap" },
-    storyAttempt ? recapChip(storyAttempt, "Story")
-      : h("div", { class: "chip-card chip-empty" }, h("span", { class: "recap-kind" }, "Story"), h("span", { class: "muted small" }, "Not done")),
-    sideShown.map(a => recapChip(a, Game.isWarmup(a) ? "Warm-up" : "Side quest")),
-    side.length > 2 ? h("p", { class: "muted small recap-more" }, `+${side.length - 2} more side quest${side.length - 2 > 1 ? "s" : ""}`) : null);
+// Ticket number = rank of the day among the days you played
+function ticketNumber(day) {
+  const days = [...new Set(state.attempts.filter(a => a.result).map(a => a.day))].sort();
+  const i = days.indexOf(day);
+  return (i < 0 ? days.filter(d => d < day).length : i) + 1;
 }
 
-function recapChip(a, kind) {
-  const d = a.difficulty;
-  return h("button", { class: `chip-card recap-chip suit-${d}`, onclick: () => showCard(a), title: "See the card" },
-    h("span", { class: "chip-corner" }, h("b", {}, String(d)), h("span", { class: "suit-mark" }, SUITS[d].symbol)),
-    h("span", { class: "chip-title" }, h("span", { class: "recap-kind" }, kind), a.title),
-    h("span", { class: `badge badge-${a.result}` }, RESULT_LABEL[a.result]));
+function ticketLine(a) {
+  const c = cardFor(a);
+  const kind = Game.isWarmup(a) ? "WARM-UP" : Game.isSit(a) ? `SIDE QUEST${c.place ? ` · ${PLACE_LABEL[c.place].toUpperCase()}` : ""}` : `TODAY'S CARD · LVL ${a.difficulty}`;
+  return h("div", { class: "ticket-line" },
+    h("button", { class: "ticket-what", onclick: () => showCard(a), title: "See the card" },
+      h("span", { class: "ticket-kind" }, kind),
+      h("b", {}, a.title),
+      a.prediction != null && Game.isDone(a) ? h("span", { class: "ticket-guess" }, `guessed ${a.prediction}%`) : null),
+    h("div", { class: "ticket-res" }, stampEl(a, "md"), h("span", { class: "ticket-pts" }, fmtPts(state.R.deltas[a.id] || 0))));
+}
+
+// One day as a ticket: lines, total, journal entries of that day
+function dayTicket(day, entries = []) {
+  const played = state.attempts.filter(a => a.day === day && a.result).sort(Game.byTime);
+  const total = played.reduce((s, a) => s + (state.R.deltas[a.id] || 0), 0);
+  const n = ticketNumber(day);
+  return h("article", { class: `ticket${n % 2 ? "" : " tilt-r"}` },
+    h("div", { class: "ticket-head" },
+      h("b", {}, fmtDay(day, { weekday: "short", day: "numeric", month: "short" })),
+      h("span", {}, `TICKET Nº ${String(n).padStart(3, "0")}`)),
+    played.length ? played.map(ticketLine) : h("p", { class: "ticket-empty" }, day === Game.today() ? "No card played yet today." : "No card played."),
+    played.length ? h("div", { class: "ticket-total" }, h("span", {}, "Total"), h("span", {}, fmtPts(total))) : null,
+    entries.map(e => h("div", { class: "ticket-note" },
+      h("p", { class: "pre" }, e.body),
+      h("span", { class: "ticket-shared" }, e.is_public ? "Shared with the team" : "Private", " · ",
+        new Date(e.created_at).toLocaleTimeString("en-GB", { timeStyle: "short" })))));
 }
 
 // The card as it was that day, in a modal
@@ -85,22 +98,12 @@ function showCard(a) {
   document.body.append(overlay);
 }
 
-// Every day with a journal entry or a card played, newest first
+// Every past day with a journal entry or a card played, newest first, as tickets
 function timeline(entries) {
   const days = [...new Set([...entries.map(e => e.day), ...state.attempts.filter(a => a.result).map(a => a.day)])]
-    .filter(d => d !== Game.today() || entries.some(e => e.day === d)).sort().reverse();
-  if (!days.length) return h("p", { class: "muted center empty-state" }, "Your past days will show up here.");
-  return h("section", { class: "timeline" },
-    h("h3", {}, "Your journal"),
-    days.map(day => h("div", { class: "tl-day" },
-      h("div", { class: "tl-date" },
-        h("b", {}, fmtDay(day, { day: "numeric" })),
-        h("span", {}, fmtDay(day, { month: "short" })),
-        h("span", { class: "tl-weekday" }, fmtDay(day, { weekday: "short" }))),
-      h("div", { class: "tl-body" },
-        day === Game.today() ? null : dayRecap(day),  // today's recap is in the composer
-        entries.filter(e => e.day === day).map(e => h("article", { class: "tl-entry" },
-          h("div", { class: "tl-meta" }, tag(e.is_public, "Shared"),
-            h("span", { class: "muted small" }, new Date(e.created_at).toLocaleTimeString("en-GB", { timeStyle: "short" }))),
-          h("p", { class: "pre" }, e.body)))))));
+    .filter(d => d !== Game.today()).sort().reverse();
+  if (!days.length) return h("p", { class: "muted center empty-state" }, "Your past days will show up here, one ticket per day.");
+  return h("section", { class: "timeline tickets" },
+    h("h3", {}, "Past days"),
+    days.map(day => dayTicket(day, entries.filter(e => e.day === day))));
 }

@@ -1,5 +1,5 @@
 // Settings: profile, appearance, stats, password, tutorial, log out
-const THEMES = [{ id: "night", label: "Night" }, { id: "day", label: "Day" }, { id: "black", label: "Black" }];
+const THEMES = [{ id: "night", label: "Night" }, { id: "passport", label: "Passport" }, { id: "felt", label: "Card table" }, { id: "matrix", label: "Matrix" }];
 
 function setTheme(id) {
   document.documentElement.dataset.theme = id;
@@ -16,7 +16,7 @@ function themePicker() {
     onclick: () => { setTheme(t.id); renderSettings(); },
   },
     h("span", { class: "theme-swatch", "data-theme": t.id, style: "background:var(--bg)" },
-      ["gold", "blue", "ruby", "green"].map(c => h("i", { style: `background:var(--${c})` }))),
+      ["accent", "card-back", "stamp-yes", "stamp-no"].map(c => h("i", { style: `background:var(--${c})` }))),
     t.label)));
 }
 

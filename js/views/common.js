@@ -11,6 +11,14 @@ function chaptersFor(goal, track) {
   return Object.values(byN).sort((a, b) => a.n - b.n);
 }
 
+// Rubber stamp for a played card: YES / NO (KEPT / SHORT for conversations), tilted, in the theme's ink
+function stampEl(a, cls = "") {
+  const talk = isTalkCard(cardFor(a));
+  const text = a.result === "accepted" ? (talk ? "KEPT" : "YES") : a.result === "rejected" ? (talk ? "SHORT" : "NO") : "SKIP";
+  const kind = a.result === "accepted" ? "yes" : a.result === "rejected" ? "no" : "skip";
+  return h("span", { class: `stamp stamp-${kind}${cls ? " " + cls : ""}`, "aria-label": resultLabel(a) }, text);
+}
+
 // Conversation cards (kind 'talk') read differently from asks
 const isTalkCard = card => card && card.kind === "talk";
 const resultLabel = a => (isTalkCard(cardFor(a)) ? { accepted: "Kept going", rejected: "Died out", choked: RESULT_LABEL.choked } : RESULT_LABEL)[a.result];

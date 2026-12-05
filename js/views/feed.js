@@ -15,7 +15,7 @@ async function feedPosts(emptyText) {
 
   const userIds = [...new Set(entries.map(e => e.user_id))];
   const days = [...new Set(entries.map(e => e.day))];
-  const attempts = await q(sb.from("attempts").select("user_id, day, title, difficulty, result, created_at")
+  const attempts = await q(sb.from("attempts").select("user_id, day, challenge_id, title, difficulty, result, mode, role, created_at")
     .in("user_id", userIds).in("day", days).not("result", "is", null));
 
   return h("div", { class: "feed" },
@@ -69,6 +69,19 @@ function deleteBtn(label, what, fn) {
   }, "×");
 }
 
+// The day's card on a post: a small paper card, tilted, with its stamp
+function postCard(dayAttempts) {
+  const { card, more } = Game.dailyCard(dayAttempts);
+  if (!card) return null;
+  const d = card.difficulty;
+  return h("div", { class: `post-card suit-${d}`, title: card.title },
+    h("i", { class: "mini-band" }),
+    h("span", { class: "post-card-corner" }, `${d} ${SUITS[d].symbol}`),
+    h("span", { class: "post-card-title" }, card.title),
+    h("span", { class: "post-card-stamp" }, stampEl(card, "sm")),
+    more ? h("span", { class: "post-card-more" }, "+ more") : null);
+}
+
 function post(e, dayAttempts) {
   const mine = e.user_id === state.me.id;
   const admin = state.me.is_admin;
@@ -112,7 +125,7 @@ function post(e, dayAttempts) {
         h("strong", {}, e.author.username),
         h("span", { class: "muted small" }, ` · ${fmtDay(e.day, { day: "numeric", month: "short" })} · ${fmtAgo(e.created_at)}`)),
       admin ? deleteBtn("Delete post", "post (and its replies)", () => q(sb.from("recaps").delete().eq("id", e.id))) : null),
-    dailySummary(dayAttempts),
+    postCard(dayAttempts),
     h("p", { class: "post-body pre" }, e.body),
     h("div", { class: "post-actions" }, reactionPills(e), toggle),
     thread);

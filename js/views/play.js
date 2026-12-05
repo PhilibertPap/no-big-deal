@@ -86,12 +86,18 @@ function handView(cards) {
   const rev = revealed();
   const open = cards.find(a => a.id === openId) || cards.find(a => !rev.has(a.id)) || cards[0];
   openId = open.id;
-  const mini = a => {
-    const c = cardFor(a), d = c.difficulty, up = rev.has(a.id);
-    const cls = `mini-card${up ? ` suit-${d}` : " back"}${a.id === open.id ? " on" : ""}`;
-    return h("button", { class: cls, onclick: () => { openId = a.id; renderPlay(); }, "aria-label": up ? c.title : "Card face down" },
-      up ? h("span", { class: "mini-corner" }, h("b", {}, String(d)), h("span", {}, SUITS[d].symbol)) : h("span", { class: "mini-corner" }, "?"),
-      h("span", { class: "mini-title" }, up ? c.title : "Face down"),
+  // Fanned out like a hand of cards: tilted, the open one raised
+  const n = cards.length;
+  const fan = [[0], [-7, 7], [-10, 0, 10]][Math.min(n, 3) - 1];
+  const mini = (a, i) => {
+    const c = cardFor(a), d = c.difficulty, up = rev.has(a.id), on = a.id === open.id;
+    const rot = fan[i] ?? 0;
+    const left = n === 1 ? 36 : n === 2 ? [19, 53][i] : [6, 36, 66][i];
+    const style = `left:${left}%; top:${on ? 0 : Math.abs(rot) * 2 + 10}px; transform: rotate(${rot}deg)`;
+    return h("button", { class: `mini-card${up ? ` suit-${d}` : " back"}${on ? " on" : ""}`, style, role: "listitem",
+      onclick: () => { openId = a.id; renderPlay(); }, "aria-label": up ? `${c.title}, level ${d}` : `Card face down, ${PLACE_LABEL[c.place] || "side quest"}` },
+      up ? [h("i", { class: "mini-band" }), h("span", { class: "mini-corner" }, h("b", {}, String(d)), h("span", {}, SUITS[d].symbol)),
+            h("span", { class: "mini-title" }, c.title)] : h("span", { class: "mini-corner" }, "?"),
       h("span", { class: "mini-place" }, c.place ? PLACE_LABEL[c.place] : ""));
   };
   const afterPlay = async () => {
@@ -108,7 +114,7 @@ function handView(cards) {
     ? faceUpCard(open, afterPlay)
     : faceDownCard("Tap to flip", async () => { reveal(open.id); return cardFor(open); }, renderPlay);
   return [
-    h("div", { class: "hand", role: "list" }, cards.map(mini)),
+    h("div", { class: "hand hand-fan", role: "list", "aria-label": "Your hand" }, cards.map(mini)),
     big,
     where,
   ];

@@ -22,9 +22,9 @@ async function loadData() {
 
 const streak = (attempts = state.attempts) => Game.streakInfo(attempts, state.cards, state.data);
 
-// Streak and rating in the app bar (Story has the full tiles)
+// Streak and rating in the app bar, on every tab
 function renderStats(tab) {
-  el("stats").hidden = state.me.is_admin || tab === "today";
+  el("stats").hidden = state.me.is_admin;
   if (state.me.is_admin) return;
   const s = streak().current;
   mount(el("stats"),

@@ -1,4 +1,5 @@
-// Team: up to 7 players. Weekly ranking, join requests, invite link, shared journal entries.
+// Team (Idée 1.I): up to 7 players. The wall first (shared journal entries, each with its stamped card), then this
+// week's ranking, join requests, invite link, settings.
 // No team yet: create one, or ask to join a public one. Invite links (#join=CODE) are handled in app.js.
 const TEAM_MAX = 7;
 
@@ -22,15 +23,17 @@ async function renderTeam() {
   const owner = team.owner_id === state.me.id;
 
   mount(el("view-team"),
-    h("div", { class: "team-head" },
-      h("h2", { class: "team-name" }, team.name),
-      h("p", { class: "muted" }, tag(team.is_public), ` ${members.length} of ${TEAM_MAX} players`)),
+    h("div", { class: "team-head row between" },
+      h("div", {},
+        h("p", { class: "eyebrow" }, `TEAM · ${members.length} / ${TEAM_MAX} PLAYERS`),
+        h("h2", { class: "team-name" }, team.name)),
+      h("div", { class: "avatar-stack" }, members.slice(0, 5).map(m => avatar(m.profile.username, m.user_id === state.me.id)))),
     firstVisitTip("team"),
-    members.length < TEAM_MAX ? inviteButton() : null,
     requests.length ? requestList(requests, members.length) : null,
-    ranking(members, attempts),
-    h("h3", {}, "Shared entries"),
+    h("h3", {}, "Wall"),
     await feedPosts("Nothing shared yet. Write in your Journal and tick “Share with team”."),
+    ranking(members, attempts),
+    members.length < TEAM_MAX ? inviteButton() : null,
     teamSettings(team, members, owner));
 }
 

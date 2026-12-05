@@ -25,8 +25,8 @@ const PLACE_LABEL = { class: "Class", library: "Library", cafe: "Café", street:
 
 const corner = (d, pos) => h("div", { class: `corner ${pos}` }, h("b", {}, String(d)), h("span", {}, SUITS[d].symbol));
 
-// Front of a card: index corners, what kind of card it is, tags, the ask, an optional tip,
-// a coloured band with a 5-pip difficulty meter
+// Front of a card (a real playing card): thin suit-colour band, level + suit in the corners,
+// what kind of card it is, tags, the ask, an optional tip
 function cardFront(card) {
   const d = card.difficulty;
   const kind = card.mode === "intake" ? "First card" : card.mode === "story" && card.role === "warmup" ? "Warm-up"
@@ -38,6 +38,7 @@ function cardFront(card) {
     cardBand(d, kind),
     corner(d, "tl"),
     h("div", { class: "card-main" },
+      h("p", { class: "card-kind" }, kind),
       tags.length ? h("p", { class: "card-tags" }, tags.map(t => h("span", {}, t))) : null,
       h("h2", {}, card.title),
       card.body ? h("p", {}, card.body) : null,
@@ -45,19 +46,16 @@ function cardFront(card) {
     corner(d, "br"));
 }
 
-// Coloured band at the top of the front: kind of card, difficulty pips, a big suit mark
-const cardBand = (d, kind) => h("div", { class: "card-band" },
-  h("span", { class: "band-mark", "aria-hidden": "true" }, SUITS[d].symbol),
-  kind ? h("span", { class: "card-kind" }, kind) : null,
-  pips(d));
+// Thin suit-colour band at the top of the front (kind kept for callers that pass it)
+const cardBand = (d, kind) => h("div", { class: "card-band", title: `Level ${d} of 5` });
 
 const pips = d => h("div", { class: "card-pips", title: `Level ${d} of 5` },
   [1, 2, 3, 4, 5].map(i => h("span", { class: i <= d ? "on" : "" }, SUITS[d].symbol)));
 
-function cardEl(front, faceUp) {
+function cardEl(front, faceUp, backLabel = null, alt = false) {
   return h("div", { class: `card${faceUp ? " is-up" : ""}` },
     h("div", { class: "card-inner" },
-      h("div", { class: "card-face card-back" }, logoMark()),
+      h("div", { class: `card-face card-back${alt ? " alt" : ""}` }, logoMark(), backLabel ? h("span", { class: "back-label" }, backLabel) : null),
       front || h("div", { class: "card-face card-front" })));
 }
 
@@ -157,9 +155,13 @@ function asksGuess(attempt) {
 }
 
 // Face-up card: guess, then the three result buttons; `extra` = small actions under them (Not today, Reroll)
+let dealId = null;                        // attempt drawn from a fan: its face-up card flips in once
+const dealSoon = id => { dealId = id; };
+
 function faceUpCard(attempt, after, extra = null) {
   const talk = isTalkCard(cardFor(attempt));
   const card = cardEl(cardFront(cardFor(attempt)), true);
+  if (attempt.id === dealId) { card.classList.add("deal"); dealId = null; }
   const gains = Game.preview(state.R, attempt, state.data);
   const buttons = RESULTS.map(r => h("button", {
     class: r.cls,
