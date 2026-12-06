@@ -58,9 +58,11 @@ const readSeen = id => (state.me.seen || {})[`read:${id}`] || seenLocal(`read:${
 const readDayKey = () => `read-day:${state.me.id}`;
 const readToday = () => { try { return localStorage.getItem(readDayKey()) === Game.today(); } catch (_) { return true; } };
 
-// Which read is due now, if any (one a day). Called from Story.
+// Which read is due now, if any. One a day: when several are due, the first of READS comes today and the
+// others on the next days. Called from Story, queued after any other popup (whenFree).
 function dueRead(S) {
-  if (state.me.is_admin || readToday()) return null;
+  if (state.me.is_admin || readToday() || !introDone()) return null;
+  try { if (sessionStorage.getItem("intro-session")) return null; } catch (_) {}   // first visit: the intro is enough
   const a = state.attempts, s = streak();
   const nos = a.filter(x => x.result === "rejected").length;
   const story = a.filter(x => Game.isMain(x));
@@ -76,7 +78,7 @@ function dueRead(S) {
 
 function maybeRead(S) {
   const r = dueRead(S);
-  if (!r || document.querySelector(".overlay, .sheet-wrap")) return;
+  if (!r || busyUI()) return;
   try { localStorage.setItem(readDayKey(), Game.today()); } catch (_) {}
   try { localStorage.setItem(`read:${state.me.id}:${r.id}`, "1"); } catch (_) {}
   state.me.seen = { ...(state.me.seen || {}), [`read:${r.id}`]: true };

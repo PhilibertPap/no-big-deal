@@ -17,7 +17,7 @@
 // side quests 1 each for the first 2 of the day.
 //
 // Day validated = the main story card done (yes or no). Side quests and warm-ups don't count for the streak.
-// Jokers (streak freezes): one every streak.joker_every days of streak, streak.freeze_max at most,
+// Jokers (streak freezes): streak.start_jokers at the start, one every streak.joker_every days of streak, freeze_max at most,
 // spent automatically on a missed day.
 const Game = (() => {
   const isDone = a => a.result === "accepted" || a.result === "rejected";
@@ -49,7 +49,7 @@ const Game = (() => {
   function streakInfo(attempts, cards, cfg, now = today()) {
     const days = validatedDays(attempts), every = cfg.streak.joker_every, max = cfg.streak.freeze_max;
     const first = [...days].sort()[0];
-    let current = 0, best = 0, freezes = 0, frozen = [], run = 0;
+    let current = 0, best = 0, freezes = Math.min(max, cfg.streak.start_jokers || 0), frozen = [], run = 0;
     if (first) {
       for (let d = first; d <= now; d = addDays(d, 1)) {
         if (days.has(d)) {

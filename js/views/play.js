@@ -10,7 +10,8 @@ try {
   if (Array.isArray(saved) && saved.length && saved.every(p => PICKABLE.includes(p))) playOpts.places = saved;
 } catch (_) {}
 let openId = null;   // card of the hand shown big
-let shareAsk = null; // side quest just done: "add it to today's post?"
+let shareAsk = null;
+let whereOpen = false; // the "where / with a friend" panel stays open across re-renders // side quest just done: "add it to today's post?"
 const pick = list => list[Math.floor(Math.random() * list.length)];
 
 // Cards arrive face down: tap to flip, like the story card. Revealed ids are kept per device.
@@ -115,7 +116,7 @@ function handView(cards) {
     if (Game.sidePlayedToday(state.attempts) < sideMax()) { try { await fillHand(); } catch (err) { alert(errorText(err)); } }
     renderPlay();
   };
-  const where = h("details", { class: "play-more" },
+  const where = h("details", { class: "play-more", open: whereOpen, ontoggle: e => { whereOpen = e.currentTarget.open; } },
     h("summary", {}, `${playOpts.places.map(p => PLACE_LABEL[p]).join(" · ") || "No place"}${playOpts.duo ? " · with a friend" : ""} — change`),
     h("p", { class: "muted small" }, "Changes apply to the next cards you draw."),
     placeGrid(renderPlay), h("div", { class: "opts" }, duoSwitch(renderPlay)));

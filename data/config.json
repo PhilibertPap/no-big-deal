@@ -53,7 +53,8 @@
   },
   "streak": {
     "freeze_max": 2,
-    "joker_every": 7
+    "joker_every": 7,
+    "start_jokers": 1
   },
   "anywhere": [
     "street",

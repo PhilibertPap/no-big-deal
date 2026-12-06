@@ -872,7 +872,7 @@ button.hud-pill:hover { filter: none; opacity: 0.85; }
 .week-dots i.joker { border: 1.5px solid #7cc4ff; color: #7cc4ff; }
 .week-dots i.today { border-style: solid; border-color: var(--fg); }
 .jokers { display: flex; align-items: center; gap: 0.5rem; }
-.joker-card { width: 24px; height: 33px; border-radius: 4px; border: 1.5px solid var(--line); display: inline-flex; align-items: center; justify-content: center; font-size: 0.8rem; color: var(--faint); }
+.joker-card { width: 24px; height: 33px; border-radius: 4px; border: 1.5px dashed var(--faint); display: inline-flex; align-items: center; justify-content: center; font-size: 0.8rem; color: var(--faint); }
 .joker-card.on { background: var(--paper); color: #7a2cc4; border: none; font-weight: 700; rotate: -6deg; }
 .joker-card.on + .joker-card.on { rotate: 5deg; }
 
@@ -930,3 +930,10 @@ button.hud-pill:hover { filter: none; opacity: 0.85; }
 .reads-list { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .read-chip { background: var(--surface-2); color: var(--fg); border: none; border-radius: 999px; padding: 0.45rem 0.8rem; font-weight: 400; font-size: 0.88rem; }
 .read-chip:hover { filter: none; background: var(--surface-3); }
+
+.sp-help { margin: 0.6rem 0 0; }
+.joker-modal { text-align: center; }
+.joker-modal .week-dots i.joker { animation: slam 0.35s cubic-bezier(0.3, 1.3, 0.5, 1) 0.9s both; }
+.joker-fly { width: 54px; height: 76px; font-size: 1.6rem; margin: 0.4rem auto 0.6rem; display: flex; animation: joker-in 0.9s cubic-bezier(0.2, 0.8, 0.25, 1) both; }
+@keyframes joker-in { 0% { opacity: 0; translate: 0 -40px; rotate: -30deg; } 60% { opacity: 1; translate: 0 6px; rotate: 6deg; } 100% { translate: 0 0; rotate: -6deg; } }
+@media (prefers-reduced-motion: reduce) { .joker-fly, .joker-modal .week-dots i.joker { animation: none; } }

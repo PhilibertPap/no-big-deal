@@ -123,9 +123,22 @@ function slamOnce(key, e) {
 
 const tag = (isPublic, on = "Public", off = "Private") => h("span", { class: `tag${isPublic ? " tag-public" : ""}` }, isPublic ? on : off);
 
+// ---- one popup at a time: anything that opens over the page waits until nothing else is open
+const busyUI = () => !!document.querySelector(".tour, .overlay, .sheet-wrap, .chat, .streak-panel");
+function whenFree(fn, tries = 60) {
+  if (!busyUI()) return fn();
+  if (tries > 0) setTimeout(() => whenFree(fn, tries - 1), 600);
+}
+const markSeenKey = key => {
+  try { localStorage.setItem(`${key}:${state.me.id}`, "1"); } catch (_) {}
+  state.me.seen = { ...(state.me.seen || {}), [key]: true };
+  q(sb.from("profiles").update({ seen: state.me.seen }).eq("id", state.me.id)).catch(err => console.warn("seen", err));
+};
+const seenKey = key => (state.me.seen || {})[key] || seenLocal(`${key}:${state.me.id}`);
+
 // ---- streak panel (tap the flame): this week, jokers
 const jokerCards = s => h("span", { class: "jokers", title: `${s.freezes} of ${s.max} jokers` },
-  Array.from({ length: s.max }, (_, i) => h("span", { class: `joker-card${i < s.freezes ? " on" : ""}` }, "J")));
+  Array.from({ length: s.max }, (_, i) => h("span", { class: `joker-card${i < s.freezes ? " on" : ""}`, "aria-hidden": "true" }, i < s.freezes ? "J" : "")));
 
 function weekDots(s) {
   const now = Game.today(), days = Game.validatedDays(state.attempts);
@@ -147,10 +160,44 @@ function streakPanel() {
     h("div", { class: "row between" },
       h("div", { class: "jokers" }, jokerCards(s), h("span", { class: "small" }, `Jokers ${s.freezes} / ${s.max}`)),
       h("span", { class: "muted small" }, s.next ? `next in ${s.next} day${s.next === 1 ? "" : "s"}` : "full")),
-    h("p", { class: "muted small" }, "Your story card keeps the streak. A joker covers a missed day by itself."));
+    seenKey("streak-help") ? h("p", { class: "muted small" }, "Your story card keeps the streak. A joker covers a missed day by itself.") : streakHelp());
   const close = e => { if (!panel.contains(e.target)) { panel.remove(); document.removeEventListener("click", close); } };
   document.body.append(panel);
   setTimeout(() => document.addEventListener("click", close), 0);
+}
+
+// Shown the first time the flame is tapped
+function streakHelp() {
+  const box = h("div", { class: "hint-card sp-help" },
+    h("p", { class: "hint-title" }, "Streak and jokers"),
+    h("p", {}, "Your streak counts the days in a row you play your story card (yes or no both count)."),
+    h("p", {}, "Miss a day and a joker covers it by itself, so the streak keeps going. You start with one, earn one every 7 days of streak, and hold 2 at most. A dashed slot is an empty one."),
+    h("button", { class: "small secondary", onclick: e => { e.stopPropagation(); markSeenKey("streak-help"); box.replaceWith(h("p", { class: "muted small" }, "Your story card keeps the streak. A joker covers a missed day by itself.")); } }, "Got it"));
+  return box;
+}
+
+// Next visit after a joker was spent: show it covering the missed day (once per day covered)
+function jokerUsedOnce() {
+  const s = streak();
+  const fresh = s.frozen.filter(d => !seenKey(`joker:${d}`));
+  if (!fresh.length) return;
+  fresh.forEach(d => markSeenKey(`joker:${d}`));
+  const day = fresh[fresh.length - 1];
+  const first = !seenKey("joker-help");
+  if (first) markSeenKey("joker-help");
+  const flying = h("span", { class: "joker-card on joker-fly", "aria-hidden": "true" }, "J");
+  const close = () => overlay.remove();
+  const overlay = h("div", { class: "overlay", onclick: e => { if (e.target === overlay) close(); } },
+    h("div", { class: "modal joker-modal", role: "dialog", "aria-modal": "true" },
+      flying,
+      h("p", { class: "modal-title" }, fresh.length > 1 ? `${fresh.length} jokers saved your streak` : "A joker saved your streak"),
+      h("p", {}, `You missed ${fmtDay(day, { weekday: "long" })}. ${fresh.length > 1 ? "Jokers" : "A joker"} covered it: your streak is still `, h("b", {}, String(s.current)), "."),
+      weekDots(s),
+      h("div", { class: "row center" }, jokerCards(s), h("span", { class: "small muted" }, ` ${s.freezes} / ${s.max} left`)),
+      first ? h("p", { class: "muted small" }, "A joker covers a missed day by itself. You earn one every 7 days of streak, 2 at most.") : null,
+      h("button", { onclick: close }, "Got it")));
+  document.body.append(overlay);
+  overlay.querySelector("button").focus();
 }
 
 // ---- once a day, after the story card: the streak card turns from yesterday's number to today's
