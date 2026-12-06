@@ -55,8 +55,8 @@
 [data-theme="felt"] {
   color-scheme: dark;
   --bg: #16382c; --bg-image: radial-gradient(120% 70% at 50% 25%, #1d4a3a 0%, #16382c 60%, #102a21 100%);
-  --surface: #1f4a3b; --surface-2: #275a48; --surface-3: #2f6853; --line: #2b5a49;
-  --fg: #f3efe3; --muted: #a9c2b6; --faint: #7a998c;
+  --surface: #193a2f; --surface-2: #21463a; --surface-3: #2a5244; --line: #2a4a3e;
+  --fg: #f3efe3; --muted: #bcc6bf; --faint: #87968d;
   --green: #4fb47e; --blue: #4a8ff5; --gold: #f2c14e; --ruby: #f05a8c; --violet: #9d84f5;
   --error: #ff8a7a;
   --accent: #f2c14e; --on-accent: #1a1508;
@@ -67,7 +67,7 @@
   --viz-empty: #275a48; --viz-choked: #6f5a1d; --viz-accepted: #f2c14e; --viz-rejected: #fff1c7;
   --viz-line: #f3efe3; --viz-grid: #2b5a49; --viz-surface: #16382c;
   --viz-ink-rejected: #1a1508; --viz-ink-accepted: #1a1508; --viz-ink-choked: #f3efe3;
-  --sec-story: #f2c14e; --sec-side: #7db8f0; --sec-journal: #f08a8a; --sec-team: #9ad6b0;
+  --sec-story: #f2c14e; --sec-side: #7db8f0; --sec-journal: #f08a8a; --sec-team: #efe6cf;
   --side-back: #1d3f78; --side-back-line: rgba(125,184,240,0.85); --side-back-fg: #cfe3fa;
   --display: "Archivo Black", "Instrument Sans", system-ui, sans-serif; --display-weight: 400;
 }
@@ -147,7 +147,7 @@ header.appbar { display: flex; align-items: center; justify-content: space-betwe
 .appbar-right { display: flex; align-items: center; gap: 0.5rem; }
 .hud { display: flex; gap: 0.35rem; }
 @media (max-width: 420px) { body:has(#stats:not([hidden])) .brand { font-size: 0; } }
-.hud-pill { display: inline-flex; align-items: center; gap: 0.3rem; height: 32px; padding: 0 0.65rem; border-radius: 999px; background: var(--surface); font-family: var(--display); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.hud-pill { display: inline-flex; align-items: center; gap: 0.25rem; height: 32px; padding: 0 0.3rem; font-family: var(--display); font-size: 0.95rem; font-variant-numeric: tabular-nums; cursor: default; }
 .hud-pill svg { width: 16px; height: 16px; }
 .hud-streak svg { color: var(--gold); }
 .hud-streak.cold svg { color: var(--faint); }
@@ -292,7 +292,7 @@ th { color: var(--muted); font-weight: 700; }
   display: flex; flex-direction: column; justify-content: flex-start; padding: 3.6rem 1.5rem 2.6rem;
   box-shadow: inset 0 0 0 1px var(--paper-line);
 }
-.card-band { position: absolute; left: 0; right: 0; top: 0; height: 10px; background: var(--suit, var(--paper-muted)); }
+.card-band { position: absolute; left: 0; right: 0; top: 0; height: 10px; background: var(--psuit, var(--paper-muted)); }
 .card-kind { font-size: 0.72rem !important; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--paper-muted); margin: 0 0 0.45rem !important; }
 .card-main { position: relative; display: flex; flex-direction: column; justify-content: flex-start; flex: 1; }
 .card-front h2 { font-family: var(--display); font-weight: var(--display-weight); font-size: 1.45rem; line-height: 1.1; margin: 0 0 0.6rem; letter-spacing: -0.01em; }
@@ -721,7 +721,7 @@ h1.story-day { font-family: var(--display); font-weight: var(--display-weight); 
 .fan-caption { margin: 0.4rem 0 0; }
 .mini-played { display: flex; align-items: center; gap: 0.45rem; }
 .mini-paper { position: relative; width: 38px; height: 52px; border-radius: 5px; background: var(--paper); overflow: hidden; display: flex; align-items: center; justify-content: center; transform: rotate(-6deg); }
-.mini-paper i { position: absolute; left: 0; right: 0; top: 0; height: 5px; background: var(--suit); }
+.mini-paper i { position: absolute; left: 0; right: 0; top: 0; height: 5px; background: var(--psuit); }
 .mini-paper .stamp.sm { font-size: 0.6rem; }
 .collected-view { max-width: 380px; margin: 1rem auto 0; text-align: center; }
 .big-delta { font-family: var(--display); font-weight: var(--display-weight); font-size: 3.4rem; line-height: 1; color: var(--accent); margin: 0.4rem 0 0.2rem; }
@@ -739,7 +739,7 @@ h1.story-day { font-family: var(--display); font-weight: var(--display-weight); 
 .hand-fan .mini-card { position: absolute; width: 28%; aspect-ratio: 5 / 7; min-height: 0; padding: 0.95rem 0.55rem 0.5rem; border: none; border-radius: 10px;
   background: var(--paper); color: var(--paper-ink); overflow: hidden; transition: top 0.2s; box-shadow: inset 0 0 0 1px var(--paper-line); }
 .hand-fan .mini-card.on { outline: 3px solid var(--fg); outline-offset: 2px; z-index: 2; }
-.hand-fan .mini-card .mini-band { position: absolute; left: 0; right: 0; top: 0; height: 7px; background: var(--suit); }
+.hand-fan .mini-card .mini-band { position: absolute; left: 0; right: 0; top: 0; height: 7px; background: var(--psuit); }
 .hand-fan .mini-card .mini-corner { color: var(--psuit, var(--paper-ink)); }
 .hand-fan .mini-card .mini-corner b { color: var(--psuit, var(--paper-ink)); }
 .hand-fan .mini-card .mini-place { color: var(--paper-muted); }
@@ -782,7 +782,7 @@ h1.story-day { font-family: var(--display); font-weight: var(--display-weight); 
 .post-card { float: right; position: relative; width: 84px; aspect-ratio: 5 / 7; margin: 0 0 0.5rem 0.8rem; border-radius: 8px; background: var(--paper); color: var(--paper-ink);
   overflow: hidden; transform: rotate(4deg); display: flex; flex-direction: column; padding: 0.7rem 0.45rem 0.4rem; box-sizing: border-box; }
 .post:nth-child(even) .post-card { transform: rotate(-4deg); }
-.post-card .mini-band { position: absolute; left: 0; right: 0; top: 0; height: 6px; background: var(--suit); }
+.post-card .mini-band { position: absolute; left: 0; right: 0; top: 0; height: 6px; background: var(--psuit); }
 .post-card-corner { font-family: var(--display); font-weight: var(--display-weight); font-size: 0.75rem; color: var(--psuit, var(--paper-ink)); }
 .post-card-title { font-size: 0.72rem; font-weight: 700; line-height: 1.15; margin-top: 0.15rem; }
 .post-card-stamp { margin-top: auto; }
@@ -850,3 +850,7 @@ body.chat-open { overflow: hidden; }
 .slam { animation: slam 0.32s cubic-bezier(0.3, 1.3, 0.5, 1) 0.2s both; }
 @media (prefers-reduced-motion: reduce) { .dealing, .slam { animation: none; } }
 .chat-head .chat-back { position: static; order: -1; margin: 0; }
+
+/* card table: level 1 is the white chip (dark on paper), not green on the felt */
+[data-theme="felt"] .suit-1 { --suit: #efe6cf; --psuit: #3b3a36; }
+[data-theme="felt"] { --blue: #6aa8f2; --ruby: #ef6b6b; --violet: #b39cf5; }
