@@ -145,26 +145,30 @@ function feelBox(a) {
           onclick: async e => { e.currentTarget.disabled = true; try { a = await updateAttempt(a, { feel: k }); } catch (err) { alert(errorText(err)); } draw(); } },
           label.replace(" than I thought", "").replace("As I thought", "As expected")))));
     }
+    // Writing is in plain sight: a message box like a chat, its button lights up once you type
     const team = await myTeamId().catch(() => null);
-    const text = h("textarea", { rows: 3, maxlength: 1000, placeholder: "A line about today: before, during, after…" });
+    const text = h("textarea", { rows: 2, maxlength: 1000, class: "write-box",
+      placeholder: team ? "Tell your team how it went…" : "A few words on how it went…", "aria-label": "Your message" });
     const toTeam = h("input", { type: "checkbox", checked: !!team, disabled: !team });
-    const msg = h("p", { class: "muted small" });
+    const msg = h("p", { class: "muted small write-msg" });
+    const send = h("button", { class: "write-send", disabled: true, onclick: async () => {
+      const body = text.value.trim();
+      if (!body) return text.focus();
+      send.disabled = true;
+      try { await saveLine(body, toTeam.checked); text.value = ""; msg.textContent = toTeam.checked ? "Posted on the team wall." : "Saved, only you can see it."; }
+      catch (err) { alert(errorText(err)); send.disabled = false; }
+    } }, team ? "Post" : "Save");
+    text.addEventListener("input", () => {
+      send.disabled = !text.value.trim();
+      text.style.height = "auto"; text.style.height = `${Math.min(text.scrollHeight, 180)}px`;
+    });
+    toTeam.addEventListener("change", () => { send.textContent = toTeam.checked ? "Post" : "Save"; });
     mount(box,
       h("p", { class: "feel-done" }, FEEL_LABEL[a.feel], "."),
-      h("details", { class: "add-line" },
-        h("summary", {}, "Add a line for today"),
-        text,
-        h("div", { class: "row between" },
-          h("label", { class: "switch" }, toTeam, h("span", { class: "slider" }), h("span", {}, team ? "On the team wall" : "Only you (no team)")),
-          h("button", { class: "small", onclick: async e => {
-            const body = text.value.trim();
-            if (!body) return text.focus();
-            e.currentTarget.disabled = true;
-            try { await saveLine(body, toTeam.checked); text.value = ""; msg.textContent = toTeam.checked ? "Added to your post on the wall." : "Saved, only you can see it."; }
-            catch (err) { alert(errorText(err)); }
-            e.currentTarget.disabled = false;
-          } }, "Save")),
-        msg));
+      h("p", { class: "write-q" }, team ? "Write it on the wall" : "Write it down"),
+      h("div", { class: "write-row" }, text, send),
+      team ? h("label", { class: "switch write-share" }, toTeam, h("span", { class: "slider" }), h("span", {}, "Share with the team")) : null,
+      msg);
   };
   draw();
   return box;

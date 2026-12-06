@@ -1025,3 +1025,13 @@ button:active:not(:disabled) { transform: scale(0.97); }
 .post-card.post-card-back { background: var(--card-back); color: var(--card-back-fg); align-items: center; justify-content: center; }
 .post-card.post-card-back svg { width: 30px; height: 30px; }
 .post-card.post-card-back .post-card-more { color: var(--card-back-fg); }
+
+/* writing after the card: a visible message box */
+.write-q { margin: 0.9rem 0 0.4rem; font-weight: 700; }
+.write-row { display: flex; align-items: flex-end; gap: 0.5rem; }
+.write-box { flex: 1; margin: 0; min-height: 52px; resize: none; border-radius: 14px; padding: 0.7rem 0.85rem; background: var(--bg); border: 1.5px solid var(--line); }
+.write-box:focus { border-color: var(--accent); outline: none; }
+.write-send { height: 52px; padding: 0 1.1rem; border-radius: 14px; }
+.write-send:disabled { opacity: 0.4; }
+.write-share { margin-top: 0.55rem; font-size: 0.85rem; }
+.write-msg { margin: 0.4rem 0 0; }
