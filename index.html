@@ -3,7 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>project_rejected</title>
+  <title>No Big Deal</title>
+  <meta name="description" content="Ask anyone anything. A no is no big deal.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='8' y='14' width='30' height='42' rx='5' fill='%23eaae2f' transform='rotate(-14 23 35)'/%3E%3Cg transform='rotate(7 38 32)'%3E%3Crect x='22' y='9' width='32' height='46' rx='5' fill='%23f8f7f3'/%3E%3Ctext x='38' y='38' text-anchor='middle' font-family='Arial Black,Arial,sans-serif' font-weight='900' font-size='15' fill='%23c8102e'%3ENO%3C/text%3E%3C/g%3E%3C/svg%3E">
   <meta name="theme-color" content="#15161f">
   <script>try { var t = localStorage.getItem("theme"); t = { day: "passport", black: "matrix" }[t] || t;
     document.documentElement.dataset.theme = ["night", "passport", "felt", "matrix"].indexOf(t) >= 0 ? t : "night"; } catch (e) {}</script>
@@ -11,12 +13,12 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Doto:wght@900&amp;display=swap">
   <link rel="preload" href="fonts/InstrumentSans-Regular.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="fonts/ArchivoBlack-Regular.woff" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=20261206f">
+  <link rel="stylesheet" href="css/style.css?v=20261206g">
 </head>
 <body>
   <main class="container">
     <header class="appbar">
-      <h1 class="brand" id="brand">Project Rejected</h1>
+      <h1 class="brand" id="brand"><span class="brand-name">No Big Deal</span></h1>
       <div class="appbar-right">
       <div id="stats" class="hud" hidden></div>
       <div id="profile-menu" class="profile-menu" hidden>
@@ -31,12 +33,30 @@
       </div>
     </header>
 
-    <section id="auth" class="hero" hidden>
-      <div class="hero-mark" id="hero-mark"></div>
-      <p class="hero-title">Project Rejected</p>
-      <p class="hero-sub">One small real-life ask a day.</p>
+    <!-- Welcome: the deck, the two cards played (a yes, a no), then sign up or log in -->
+    <section id="auth" class="welcome" hidden>
+      <div class="welcome-cards" aria-hidden="true">
+        <div class="w-back" style="left:0;top:39.8cqw"></div>
+        <div class="w-back" style="left:0.9cqw;top:38cqw"></div>
+        <div class="w-back" style="left:1.8cqw;top:36.3cqw"></div>
+        <div class="w-card w-yes">
+          <span class="w-corner"><b>2</b><i>&#9670;</i></span><span class="w-kind">WARM-UP</span>
+          <span class="w-title">Ask the time</span><span class="w-stamp">YES</span>
+        </div>
+        <div class="w-card w-no">
+          <span class="w-corner"><b>4</b><i>&#9632;</i></span><span class="w-kind">TODAY'S CARD</span>
+          <span class="w-title">Ask for 10% off your coffee</span><span class="w-stamp">NO</span>
+        </div>
+      </div>
+      <h2 class="welcome-title">Ask anyone anything.</h2>
+      <p class="welcome-sub">A no is no big deal. One card a day, and you get used to asking.</p>
       <p class="invite-banner js-invite" data-when="signup" hidden></p>
-      <form id="auth-form" class="panel">
+      <div class="welcome-actions" id="welcome-actions">
+        <button type="button" id="go-signup">Get started</button>
+        <button type="button" id="go-login" class="secondary">I have an account</button>
+      </div>
+      <form id="auth-form" class="panel welcome-form" hidden>
+        <p class="welcome-form-title" id="auth-title">Create your account</p>
         <label>Username
           <input name="username" required pattern="[A-Za-z0-9_]{3,20}"
                  title="3 to 20 characters: letters, digits, _" autocomplete="username">
@@ -44,11 +64,9 @@
         <label>Password
           <input name="password" type="password" required minlength="6" autocomplete="current-password">
         </label>
-        <div class="row">
-          <button type="submit" data-action="login">Log in</button>
-          <button type="submit" data-action="signup" class="secondary">Sign up</button>
-        </div>
+        <button type="submit" data-action="signup" id="auth-submit">Create account</button>
         <p id="auth-msg" class="msg"></p>
+        <p class="center small"><button type="button" class="link-btn" id="auth-switch">I already have an account</button></p>
       </form>
     </section>
 
@@ -87,25 +105,25 @@
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/config.js?v=20261206f"></script>
-  <script src="js/dom.js?v=20261206f"></script>
-  <script src="js/supabase.js?v=20261206f"></script>
-  <script src="js/game.js?v=20261206f"></script>
-  <script src="js/views/common.js?v=20261206f"></script>
-  <script src="js/views/analytics.js?v=20261206f"></script>
-  <script src="js/views/today.js?v=20261206f"></script>
-  <script src="js/views/cardui.js?v=20261206f"></script>
-  <script src="js/views/play.js?v=20261206f"></script>
-  <script src="js/views/deck.js?v=20261206f"></script>
-  <script src="js/views/catalog.js?v=20261206f"></script>
-  <script src="js/views/journal.js?v=20261206f"></script>
-  <script src="js/views/reads.js?v=20261206f"></script>
-  <script src="js/views/feed.js?v=20261206f"></script>
-  <script src="js/views/team.js?v=20261206f"></script>
-  <script src="js/views/settings.js?v=20261206f"></script>
-  <script src="js/views/admin.js?v=20261206f"></script>
-  <script src="js/views/tutorial.js?v=20261206f"></script>
-  <script src="js/views/intake.js?v=20261206f"></script>
-  <script src="js/app.js?v=20261206f"></script>
+  <script src="js/config.js?v=20261206g"></script>
+  <script src="js/dom.js?v=20261206g"></script>
+  <script src="js/supabase.js?v=20261206g"></script>
+  <script src="js/game.js?v=20261206g"></script>
+  <script src="js/views/common.js?v=20261206g"></script>
+  <script src="js/views/analytics.js?v=20261206g"></script>
+  <script src="js/views/today.js?v=20261206g"></script>
+  <script src="js/views/cardui.js?v=20261206g"></script>
+  <script src="js/views/play.js?v=20261206g"></script>
+  <script src="js/views/deck.js?v=20261206g"></script>
+  <script src="js/views/catalog.js?v=20261206g"></script>
+  <script src="js/views/journal.js?v=20261206g"></script>
+  <script src="js/views/reads.js?v=20261206g"></script>
+  <script src="js/views/feed.js?v=20261206g"></script>
+  <script src="js/views/team.js?v=20261206g"></script>
+  <script src="js/views/settings.js?v=20261206g"></script>
+  <script src="js/views/admin.js?v=20261206g"></script>
+  <script src="js/views/tutorial.js?v=20261206g"></script>
+  <script src="js/views/intake.js?v=20261206g"></script>
+  <script src="js/app.js?v=20261206g"></script>
 </body>
 </html>

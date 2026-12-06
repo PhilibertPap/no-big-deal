@@ -1,6 +1,6 @@
-# project_rejected
+# No Big Deal
 
-Daily rejection therapy challenges. https://philibertpap.github.io/project_rejected/
+Ask anyone anything. A no is no big deal. Daily rejection training, one card a day. https://philibertpap.github.io/no-big-deal/ (formerly /project_rejected/)
 
 ## Rules
 - **Sign-up**: while waiting for approval, the player answers 3 questions (what holds them back → path `dare` / `talk` / `both`; goal `ease` / `meet`; where they are) and plays card 0 right away (cards in `data/config.json` → `intake_cards`). Saved with the `save_intake` RPC (works before approval); at the first approved login card 0 becomes their first attempt. Answers show in admin › Users.
@@ -15,7 +15,7 @@ Daily rejection therapy challenges. https://philibertpap.github.io/project_rejec
 - **Side quests tab (situation cards)**: optional cards; one Draw button, settings: place, mode (Progress / Fun), With a friend (cards for two), Flirt. One reroll per draw.
 - **Deck**: every card done (Rejected or Yes) is collected; a no gives it a white edge.
 - Day validated = story card done, or 2 situation cards done. Streak freezes (max 2) are earned on story checkpoints and every 10 situation cards, spent automatically on a missed day.
-- Journal, Feed, Admin as before. Game design doc: Claude Doc "Project Rejected — Game design & cartes".
+- Journal, Feed, Admin as before. Game design doc: Claude Doc "Project Rejected — Game design & cartes" (old name).
 
 ## Cards
 - Cards live in Supabase (table `cards`). Edit them in the admin **Cards** tab (search, edit, add, untick Active to hide, delete).

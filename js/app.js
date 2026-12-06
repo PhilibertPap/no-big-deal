@@ -123,5 +123,21 @@ window.addEventListener("hashchange", () => {
 captureInvite();
 render();
 
-el("brand").prepend(logoMark());
-el("hero-mark").append(logoMark());
+el("brand").prepend(brandLogo());
+
+// Welcome: "Get started" opens sign-up, "I have an account" opens log-in (same form, one button)
+function authMode(mode) {
+  const signup = mode === "signup";
+  el("welcome-actions").hidden = true;
+  el("auth-form").hidden = false;
+  el("auth-title").textContent = signup ? "Create your account" : "Welcome back";
+  el("auth-submit").textContent = signup ? "Create account" : "Log in";
+  el("auth-submit").dataset.action = signup ? "signup" : "login";
+  el("auth-switch").textContent = signup ? "I already have an account" : "Create an account instead";
+  el("auth-switch").onclick = () => authMode(signup ? "login" : "signup");
+  el("auth-form").querySelector("input[name=password]").autocomplete = signup ? "new-password" : "current-password";
+  el("auth-msg").textContent = "";
+  el("auth-form").querySelector("input").focus();
+}
+el("go-signup").addEventListener("click", () => authMode("signup"));
+el("go-login").addEventListener("click", () => authMode("login"));

@@ -35,6 +35,20 @@ const suitBadge = n => h("span", { class: `suit suit-${n}`, title: `Level ${n} Â
   h("span", { class: "suit-mark" }, SUITS[n].symbol), ` ${n}`);
 
 // Logo: two stacked cards
+// The No Big Deal logo: a card back (theme colour) and the paper card that says NO
+function brandLogo() {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 64 64");
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("class", "brand-logo");
+  svg.innerHTML = '<rect x="8" y="14" width="30" height="42" rx="5" transform="rotate(-14 23 35)" style="fill:var(--card-back)"/>' +
+    '<rect x="11.5" y="17.5" width="23" height="35" rx="3" transform="rotate(-14 23 35)" style="fill:none;stroke:var(--card-back-line);stroke-width:1.5"/>' +
+    '<g transform="rotate(7 38 32)"><rect x="22" y="9" width="32" height="46" rx="5" style="fill:var(--paper);stroke:var(--paper-line)"/>' +
+    '<text x="38" y="38" text-anchor="middle" style="fill:var(--stamp-no);font-family:var(--display);font-weight:var(--display-weight);font-size:15px">NO</text></g>';
+  return svg;
+}
+
 function logoMark() {
   const ns = "http://www.w3.org/2000/svg";
   const svg = document.createElementNS(ns, "svg");

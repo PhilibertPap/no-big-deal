@@ -77,9 +77,9 @@ function inviteButton() {
     onclick: async () => {
       const code = await q(sb.rpc("my_invite_code"));
       const url = `${location.origin}${location.pathname}#join=${code}`;
-      const text = "Join my team on Project Rejected — one small ask a day.";
+      const text = "Join my team on No Big Deal: one small ask a day.";
       try {
-        if (navigator.share) await navigator.share({ title: "Project Rejected", text, url });
+        if (navigator.share) await navigator.share({ title: "No Big Deal", text, url });
         else { await navigator.clipboard.writeText(url); note.textContent = "Link copied."; }
       } catch (err) { if (err.name !== "AbortError") prompt("Copy this link:", url); }
     },

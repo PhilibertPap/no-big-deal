@@ -1,7 +1,7 @@
 // First login: a 3-step intro (the idea, the card, points). Each other tab explains itself with a
 // one-time tip the first time you open it (firstVisitTip()). Settings > "Replay intro" shows everything again.
 const TOUR = [
-  { title: "Project Rejected",
+  { title: "No Big Deal",
     body: ["Every day: an easy warm-up, then today's card. Small real-life asks that get harder over the weeks.",
            "A no counts exactly like a yes. You asked: that's the win."] },
   { target: ".story-fan", title: "Guess, go, tell",
