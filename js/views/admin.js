@@ -9,6 +9,7 @@ async function renderAdmin() {
     q(sb.from("attempts").select("id, user_id, day, title, challenge_id, difficulty, result, mode, duo, created_at, resolved_at").order("created_at")),
     q(sb.from("custom_cards").select("user_id, title, difficulty")),
   ]);
+  const resets = await q(sb.from("password_requests").select("id, username, note, created_at").order("created_at", { ascending: false })).catch(() => []);
   const now = Game.today();
   const pending = users.filter(u => !u.approved);
   const players = users.filter(u => u.approved);
@@ -34,10 +35,11 @@ async function renderAdmin() {
       adminTile("Seen today", seenToday),
       adminTile("Played today", playedToday),
       adminTile("Pending", pending.length)),
+    resets.length ? h("section", { class: "panel" }, h("h3", {}, `Forgotten passwords (${resets.length})`), resets.map(r => resetRow(r, users))) : null,
+    pending.length ? h("section", { class: "panel" }, h("h3", {}, `Pending (${pending.length})`), pending.map(pendingRow)) : null,
     h("section", { class: "panel" }, h("h3", {}, "Active players · last 30 days"), activeChart(attempts)),
     h("section", { class: "panel" }, h("h3", {}, "Results · last 30 days"), resultsBar(attempts)),
     h("section", { class: "panel" }, h("h3", {}, "Cards played by difficulty"), difficultyChart(attempts)),
-    pending.length ? h("section", { class: "panel" }, h("h3", {}, `Pending (${pending.length})`), pending.map(pendingRow)) : null,
     h("h3", {}, `Players (${players.length})`),
     search,
     list);
@@ -52,11 +54,31 @@ function adminAction(label, cls, fn) {
     class: `small ${cls}`,
     onclick: async e => {
       e.stopPropagation();
-      e.currentTarget.disabled = true;
+      const btn = e.currentTarget;
+      btn.disabled = true;
       try { await fn(); renderAdmin(); }
-      catch (err) { if (err.message !== "Cancelled") alert(errorText(err)); e.currentTarget.disabled = false; }
+      catch (err) { if (err.message !== "Cancelled") alert(errorText(err)); btn.disabled = false; }
     },
   }, label);
+}
+
+// ---- forgotten passwords: the admin sets a temporary one and sends it to the player (no email behind usernames)
+const tempPassword = () => `card-${Math.floor(1000 + Math.random() * 9000)}`;
+async function setPassword(u) {
+  const pw = prompt(`New temporary password for "${u.username}" (6 characters min.):`, tempPassword());
+  if (!pw) throw new Error("Cancelled");
+  await q(sb.rpc("admin_set_password", { target: u.id, pw }));
+  try { await navigator.clipboard.writeText(pw); } catch (_) {}
+  alert(`Done. Send "${u.username}" this password: ${pw}\n(copied). They can change it in Settings.`);
+}
+function resetRow(r, users) {
+  const u = users.find(x => x.username.toLowerCase() === r.username.toLowerCase());
+  return h("div", { class: "pending-row" },
+    avatar(r.username),
+    h("div", { class: "grow" }, h("strong", {}, r.username), h("div", { class: "muted small" }, `asked ${ago(r.created_at)}${u ? "" : " · no such account"}`),
+      r.note ? h("div", { class: "small" }, r.note) : null),
+    u ? adminAction("Set a password", "", () => setPassword(u)) : null,
+    adminAction("Dismiss", "secondary", () => q(sb.from("password_requests").delete().eq("id", r.id))));
 }
 
 // Onboarding answers (filled while waiting for approval)
@@ -172,6 +194,7 @@ function userDetails(u, mine, st, cards, R) {
     cards.length ? [h("h4", {}, "Own cards"), h("p", { class: "muted small" }, cards.map(c2 => `${SUITS[c2.difficulty].symbol} ${c2.title}`).join(" · "))] : null,
     storyTool(u, mine),
     h("div", { class: "danger-zone" },
+      adminAction("Reset password", "secondary", () => setPassword(u)),
       adminAction("Delete user", "danger", async () => {
         const typed = prompt(`Delete "${u.username}" and ALL their data (cards, journal, replies, reactions)? Type the username to confirm.`);
         if (typed !== u.username) throw new Error("Cancelled");

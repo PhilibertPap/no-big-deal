@@ -138,7 +138,7 @@ function slamOnce(key, e) {
 const tag = (isPublic, on = "Public", off = "Private") => h("span", { class: `tag${isPublic ? " tag-public" : ""}` }, isPublic ? on : off);
 
 // ---- one popup at a time: anything that opens over the page waits until nothing else is open
-const busyUI = () => !!document.querySelector(".tour, .overlay, .sheet-wrap, .chat, .streak-panel");
+const busyUI = () => !!document.querySelector(".tour, .overlay, .sheet-wrap, .chat, .streak-panel, .streak-moment");
 function whenFree(fn, tries = 60) {
   if (!busyUI()) return fn();
   if (tries > 0) setTimeout(() => whenFree(fn, tries - 1), 600);
@@ -150,44 +150,84 @@ const markSeenKey = key => {
 };
 const seenKey = key => (state.me.seen || {})[key] || seenLocal(`${key}:${state.me.id}`);
 
-// ---- streak panel (tap the flame): this week, jokers
+// ---- streak: flame, week, jokers (the panel under the flame, and the moment after the story card)
+const SVG_NS = "http://www.w3.org/2000/svg";
+const svgIcon = (vb, inner, cls) => { const e = document.createElementNS(SVG_NS, "svg"); e.setAttribute("viewBox", vb); e.setAttribute("aria-hidden", "true"); if (cls) e.setAttribute("class", cls); e.innerHTML = inner; return e; };
+// The joker's mark: a jester's cap with three bells
+const JESTER = '<path opacity=".5" d="M8.6 17.5C9 11 10.6 6.4 13.6 3.6c1 4.2 1 9.1.6 13.9z"/>'
+  + '<path d="M5 17.5C5.3 13.6 4.4 10.7 1.9 8.9c3.7-.2 7.1 2.3 8.5 6.6l.2 2z"/><path d="M13.2 17.5c1.2-5.2 4.2-8.2 8.4-8.6-2.4 1.8-3 4.7-2.6 8.6z"/>'
+  + '<rect x="4.4" y="17" width="15.2" height="3.8" rx="1.4"/><circle cx="1.9" cy="8.7" r="1.7"/><circle cx="13.7" cy="3" r="1.7"/><circle cx="21.7" cy="8.9" r="1.7"/>';
+const jesterIcon = cls => svgIcon("0 0 24 24", JESTER, `jester${cls ? ` ${cls}` : ""}`);
+// A joker as a small playing card (dashed empty slot when you don't hold it). big: with corners and its name
+const jokerCard = (on, big = false) => h("span", { class: `joker-card${on ? " on" : ""}${big ? " big" : ""}`, "aria-hidden": "true" },
+  on && big ? h("b", { class: "jk-corner" }, "J") : null,
+  jesterIcon(),
+  on && big ? h("b", { class: "jk-corner jk-bottom" }, "J") : null,
+  on && big ? h("span", { class: "jk-name" }, "JOKER") : null);
 const jokerCards = s => h("span", { class: "jokers", title: `${s.freezes} of ${s.max} jokers` },
-  Array.from({ length: s.max }, (_, i) => h("span", { class: `joker-card${i < s.freezes ? " on" : ""}`, "aria-hidden": "true" }, i < s.freezes ? "J" : "")));
+  Array.from({ length: s.max }, (_, i) => jokerCard(i < s.freezes)));
 
+// The streak flame, drawn big (lit = played today)
+const flameBig = (lit = true) => svgIcon("0 0 64 80",
+  '<path class="fl-out" d="M32 3c4 14 21 22 21 45 0 17-9.5 29-21 29S11 65 11 48c0-10 5-17 11-21.5 0 7 3 12 8.5 13C27 28 28 14 32 3z"/>'
+  + '<path class="fl-in" d="M32 39c3 8 11 12 11 21.5C43 68 38 73 32 73s-11-5-11-12.5c0-5 3-8.5 6.5-10.5.6 4 2.6 5.5 5 5.5C30.5 50.5 30.5 45 32 39z"/>',
+  `flame-big${lit ? "" : " unlit"}`);
+
+// Monday to Sunday: played (✓), covered by a joker, today, or still to come
 function weekDots(s) {
   const now = Game.today(), days = Game.validatedDays(state.attempts);
   const monday = Game.addDays(now, -((new Date(`${now}T12:00`).getDay() + 6) % 7));
   return h("div", { class: "week-dots", role: "list" }, ["M", "T", "W", "T", "F", "S", "S"].map((l, i) => {
     const d = Game.addDays(monday, i);
-    const cls = days.has(d) ? "done" : s.frozen.includes(d) ? "joker" : d === now ? "today" : "";
-    return h("span", { role: "listitem", title: d }, l, h("i", { class: cls }, days.has(d) ? "✓" : s.frozen.includes(d) ? "J" : ""));
+    const done = days.has(d), joker = s.frozen.includes(d);
+    const cls = done ? "done" : joker ? "joker" : d === now ? "today" : d > now ? "later" : "";
+    return h("span", { role: "listitem", class: d === now ? "is-today" : "", title: `${fmtDay(d, { weekday: "long" })}${done ? ": played" : joker ? ": joker" : ""}` },
+      l, h("i", { class: cls }, done ? "✓" : joker ? jesterIcon() : ""));
   }));
 }
 
+// One line that says what to do next
+function streakLine(s) {
+  if (s.doneToday) return "Done for today. See you tomorrow.";
+  if (!s.current) return "Play today's card to start a streak.";
+  return `Play today's card to make it ${s.current + 1}.`;
+}
+
+// Jokers: the cards you hold, and how far the next one is (one every 7 days of streak)
+function jokerBox(s) {
+  const every = state.data.streak?.joker_every || 7;
+  const got = s.next ? every - s.next : every;
+  return h("div", { class: "sp-jokers" },
+    jokerCards(s),
+    h("div", { class: "grow" },
+      h("b", {}, `Jokers ${s.freezes}/${s.max}`),
+      h("span", { class: "muted small block" }, "A joker covers a missed day by itself.")),
+    s.next ? h("div", { class: "sp-next", title: `Next joker in ${s.next} day${s.next === 1 ? "" : "s"}` },
+      h("span", { class: "sp-bar" }, Array.from({ length: every }, (_, i) => h("i", { class: i < got ? "on" : "" }))),
+      h("span", { class: "muted small" }, `next in ${s.next}`)) : h("span", { class: "muted small" }, "full hand"));
+}
+
+// Tap the flame
 function streakPanel() {
   const old = document.querySelector(".streak-panel");
   if (old) return old.remove();
   const s = streak();
+  const more = h("p", { class: "sp-more muted small", hidden: true },
+    "Your streak counts the days in a row you play your story card, yes or no. Side quests don't count. Miss a day and a joker covers it by itself. You start with one, earn one every 7 days of streak, and hold 2 at most.");
   const panel = h("div", { class: "streak-panel", role: "dialog", "aria-label": "Streak" },
-    h("div", { class: "sp-head" }, h("span", { class: "sp-num" }, String(s.current)), h("span", { class: "muted" }, `day${s.current === 1 ? "" : "s"} in a row · best ${s.best}`)),
+    h("div", { class: "sp-hero" },
+      h("div", {}, h("span", { class: "sp-num" }, String(s.current)), h("span", { class: "sp-label" }, s.current === 1 ? "day streak" : "day streak")),
+      flameBig(s.doneToday)),
+    h("p", { class: "sp-line" }, streakLine(s)),
     weekDots(s),
-    h("div", { class: "row between" },
-      h("div", { class: "jokers" }, jokerCards(s), h("span", { class: "small" }, `Jokers ${s.freezes} / ${s.max}`)),
-      h("span", { class: "muted small" }, s.next ? `next in ${s.next} day${s.next === 1 ? "" : "s"}` : "full")),
-    seenKey("streak-help") ? h("p", { class: "muted small" }, "Your story card keeps the streak. A joker covers a missed day by itself.") : streakHelp());
+    jokerBox(s),
+    h("div", { class: "row between sp-foot" },
+      h("span", { class: "muted small" }, `Best: ${s.best} day${s.best === 1 ? "" : "s"}`),
+      h("button", { class: "link-btn small", onclick: e => { e.stopPropagation(); more.hidden = !more.hidden; } }, "How it works")),
+    more);
   const close = e => { if (!panel.contains(e.target)) { panel.remove(); document.removeEventListener("click", close); } };
   document.body.append(panel);
   setTimeout(() => document.addEventListener("click", close), 0);
-}
-
-// Shown the first time the flame is tapped
-function streakHelp() {
-  const box = h("div", { class: "hint-card sp-help" },
-    h("p", { class: "hint-title" }, "Streak and jokers"),
-    h("p", {}, "Your streak counts the days in a row you play your story card (yes or no both count)."),
-    h("p", {}, "Miss a day and a joker covers it by itself, so the streak keeps going. You start with one, earn one every 7 days of streak, and hold 2 at most. A dashed slot is an empty one."),
-    h("button", { class: "small secondary", onclick: e => { e.stopPropagation(); markSeenKey("streak-help"); box.replaceWith(h("p", { class: "muted small" }, "Your story card keeps the streak. A joker covers a missed day by itself.")); } }, "Got it"));
-  return box;
 }
 
 // Next visit after a joker was spent: show it covering the missed day (once per day covered)
@@ -199,7 +239,7 @@ function jokerUsedOnce() {
   const day = fresh[fresh.length - 1];
   const first = !seenKey("joker-help");
   if (first) markSeenKey("joker-help");
-  const flying = h("span", { class: "joker-card on joker-fly", "aria-hidden": "true" }, "J");
+  const flying = jokerCard(true, true); flying.classList.add("joker-fly");
   const close = () => overlay.remove();
   const overlay = h("div", { class: "overlay", onclick: e => { if (e.target === overlay) close(); } },
     h("div", { class: "modal joker-modal", role: "dialog", "aria-modal": "true" },
@@ -214,27 +254,35 @@ function jokerUsedOnce() {
   overlay.querySelector("button").focus();
 }
 
-// ---- once a day, after the story card: the streak card turns from yesterday's number to today's
+// ---- once a day, after the story card: full screen, the flame lights up, the number turns, today gets its tick
 const celebratedKey = () => `celebrated:${state.me.id}:${Game.today()}`;
 function celebrateOnce(a) {
   try { if (localStorage.getItem(celebratedKey())) return; localStorage.setItem(celebratedKey(), "1"); } catch (_) { return; }
   const s = streak();
   const delta = state.R.deltas[a.id] || 0, chips = Game.chipsFor(state.attempts, a, state.data);
   const flip = h("div", { class: "flip-num", "aria-hidden": "true" }, h("div", { class: "old" }, String(Math.max(0, s.current - 1))), h("div", { class: "new" }, String(s.current)));
-  const close = () => overlay.remove();
-  const overlay = h("div", { class: "overlay celebrate", onclick: e => { if (e.target === overlay) close(); } },
-    h("div", { class: "modal", role: "dialog", "aria-modal": "true", "aria-label": `Streak: ${s.current} days` },
+  const close = () => { document.removeEventListener("keydown", onKey); overlay.classList.add("closing"); setTimeout(() => overlay.remove(), reduceMotion() ? 0 : 180); };
+  const onKey = e => { if (e.key === "Escape") close(); };
+  const sub = s.current === 1 ? "Day one. The hardest one is done."
+    : s.next === 1 ? "One more day and you earn a joker."
+    : s.current === s.best && s.current > 2 ? "Your best streak so far."
+    : `${s.current} days in a row of asking.`;
+  const overlay = h("div", { class: "streak-moment", role: "dialog", "aria-modal": "true", "aria-label": `Streak: ${s.current} days` },
+    h("div", { class: "sm-body" },
+      flameBig(true),
       flip,
-      h("p", { class: "modal-title" }, `${s.current} day${s.current === 1 ? "" : "s"} in a row`),
-      h("div", { class: "celebrate-row" },
-        h("span", {}, "Rating ", h("b", {}, fmtNum(state.R.st.rating)), ` ${fmtPts(delta)}`),
-        chips ? h("span", {}, h("b", {}, `+${chips}`), " chips") : null,
-        h("span", { class: "jokers" }, jokerCards(s))),
-      s.next === 1 ? h("p", { class: "muted small" }, "One more day and you earn a joker.") : null,
-      h("button", { onclick: close }, "Nice")));
+      h("p", { class: "sm-label" }, "day streak"),
+      h("p", { class: "sm-sub" }, sub),
+      weekDots(s),
+      h("div", { class: "sm-gains" },
+        h("span", { class: "pill" }, icon("diamond"), `${fmtNum(state.R.st.rating)} `, h("b", {}, fmtPts(delta))),
+        chips ? h("span", { class: "pill" }, icon("chip"), h("b", {}, `+${chips}`), " chips") : null,
+        s.freezes ? h("span", { class: "pill" }, jokerCards(s)) : null)),
+    h("button", { class: "btn-go sm-go", onclick: close }, "Continue"));
+  document.addEventListener("keydown", onKey);
   document.body.append(overlay);
-  overlay.querySelector("button").focus();
-  setTimeout(() => flip.classList.add("turned"), reduceMotion() ? 0 : 500);
+  overlay.querySelector(".sm-go").focus();
+  setTimeout(() => flip.classList.add("turned"), reduceMotion() ? 0 : 650);
 }
 
 // ---- the day's post on the team wall (one public recap per player and day)

@@ -53,7 +53,7 @@ function feelLine() {
   return h("p", { class: "feel-line" }, h("b", {}, `${easier} of ${felt.length}`), ` cards were easier than you thought.`);
 }
 
-// Hand number = rank of the day among the days you played
+// Day number = rank of the day among the days you played
 function ticketNumber(day) {
   const days = [...new Set(state.attempts.filter(a => a.result).map(a => a.day))].sort();
   const i = days.indexOf(day);
@@ -80,7 +80,7 @@ function dayTicket(day, entries = []) {
   return h("article", { class: `ticket${n % 2 ? "" : " tilt-r"}` },
     h("div", { class: "ticket-head" },
       h("b", {}, fmtDay(day, { weekday: "short", day: "numeric", month: "short" })),
-      h("span", {}, `HAND Nº ${String(n).padStart(3, "0")}`)),
+      h("span", {}, `DAY ${n}`)),
     played.length ? played.map(ticketLine) : h("p", { class: "ticket-empty" }, day === Game.today() ? "No card played yet today." : "No card played."),
     played.length > 1 ? h("div", { class: "ticket-total" }, h("span", {}, "Total"), h("span", {}, fmtPts(total))) : null,
     entries.map(e => h("div", { class: "ticket-note" },

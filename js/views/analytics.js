@@ -181,7 +181,7 @@ function heatmapView(states) {
 }
 
 // ---- Rating line (last 90 days)
-const SVG_NS = "http://www.w3.org/2000/svg";
+// SVG_NS: declared in common.js
 function svgEl(tag, attrs = {}, ...children) {
   const e = document.createElementNS(SVG_NS, tag);
   for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);

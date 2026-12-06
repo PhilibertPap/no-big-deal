@@ -1,5 +1,5 @@
 {
-  "_doc": "Scoring and hidden-skill settings. Cards live in the database (table cards, seed in supabase/cards_seed.sql). rejected_mult = accepted_mult: a no pays like a yes (what counts is asking). warmup_mult: share of points for the warm-up card. situation_daily: share of points for the 1st, 2nd... side quest of the day; the last value repeats (never zero). guess.options: the chances offered before a card; guess.no_milestones: no's counted in Stats. chapters: title + intro shown on Story (goal null = every goal). placement.order: onboarding answers to 'already easy', in chapter order. A chapter with a track (comma list) replaces the shared one of the same number for that path. guess.always_first: the guess is asked on the first N cards; after that on about 1 card in guess.every (always on chapter tests). draw.hand_size: side quest cards in hand; a card leaves the hand only when played, then it's replaced.",
+  "_doc": "Scoring and hidden-skill settings. Cards live in the database (table cards, seed in supabase/cards_seed.sql). rejected_mult = accepted_mult: a no pays like a yes (what counts is asking). warmup_mult: share of points for the warm-up card. situation_daily: share of points for the 1st, 2nd... side quest of the day; the last value repeats (never zero). guess.options: the chances offered before a card; guess.no_milestones: no's counted in Stats. chapters: title + intro shown on Story (goal null = every goal). placement.order: onboarding answers to 'already easy', in chapter order. A chapter with a track (comma list) replaces the shared one of the same number for that path. guess: asked only on cards where a no is a real option (a favour, a discount, a number, an invite: see hasOdds in cardui.js), the first guess.always_first times, then on about 1 such card in guess.every. draw.hand_size: side quest cards in hand; a card leaves the hand only when played, then it's replaced.",
   "scoring": {
     "base": 100,
     "per_level": 15,
@@ -80,8 +80,8 @@
       500,
       1000
     ],
-    "always_first": 5,
-    "every": 3
+    "always_first": 3,
+    "every": 2
   },
   "intake_cards": [
     {

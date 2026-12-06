@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Doto:wght@900&amp;display=swap">
   <link rel="preload" href="fonts/InstrumentSans-Regular.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="fonts/ArchivoBlack-Regular.woff" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=20261206i">
+  <link rel="stylesheet" href="css/style.css?v=20261206j">
 </head>
 <body>
   <main class="container">
@@ -67,6 +67,21 @@
         <button type="submit" data-action="signup" id="auth-submit">Create account</button>
         <p id="auth-msg" class="msg"></p>
         <p class="center small"><button type="button" class="link-btn" id="auth-switch">I already have an account</button></p>
+        <p class="center small" id="forgot-line" hidden><button type="button" class="link-btn" id="go-forgot">Forgot your password?</button></p>
+      </form>
+      <!-- Lost password: no email here, so the request goes to the admin, who sets a temporary one -->
+      <form id="forgot-form" class="panel welcome-form" hidden>
+        <p class="welcome-form-title">Forgot your password?</p>
+        <p class="muted small">Ask the admin. They'll set a temporary password and send it to you. Change it in Settings once you're in.</p>
+        <label>Username
+          <input name="username" required pattern="[A-Za-z0-9_]{3,20}" autocomplete="username">
+        </label>
+        <label>How can they reach you? <span class="faint">(optional)</span>
+          <input name="note" maxlength="200" placeholder="Phone, Insta, “it's Léa from the gym”…">
+        </label>
+        <button type="submit" id="forgot-submit">Ask for a new password</button>
+        <p id="forgot-msg" class="msg"></p>
+        <p class="center small"><button type="button" class="link-btn" id="forgot-back">Back to log in</button></p>
       </form>
     </section>
 
@@ -105,25 +120,25 @@
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/config.js?v=20261206i"></script>
-  <script src="js/dom.js?v=20261206i"></script>
-  <script src="js/supabase.js?v=20261206i"></script>
-  <script src="js/game.js?v=20261206i"></script>
-  <script src="js/views/common.js?v=20261206i"></script>
-  <script src="js/views/analytics.js?v=20261206i"></script>
-  <script src="js/views/today.js?v=20261206i"></script>
-  <script src="js/views/cardui.js?v=20261206i"></script>
-  <script src="js/views/play.js?v=20261206i"></script>
-  <script src="js/views/deck.js?v=20261206i"></script>
-  <script src="js/views/catalog.js?v=20261206i"></script>
-  <script src="js/views/journal.js?v=20261206i"></script>
-  <script src="js/views/reads.js?v=20261206i"></script>
-  <script src="js/views/feed.js?v=20261206i"></script>
-  <script src="js/views/team.js?v=20261206i"></script>
-  <script src="js/views/settings.js?v=20261206i"></script>
-  <script src="js/views/admin.js?v=20261206i"></script>
-  <script src="js/views/tutorial.js?v=20261206i"></script>
-  <script src="js/views/intake.js?v=20261206i"></script>
-  <script src="js/app.js?v=20261206i"></script>
+  <script src="js/config.js?v=20261206j"></script>
+  <script src="js/dom.js?v=20261206j"></script>
+  <script src="js/supabase.js?v=20261206j"></script>
+  <script src="js/game.js?v=20261206j"></script>
+  <script src="js/views/common.js?v=20261206j"></script>
+  <script src="js/views/analytics.js?v=20261206j"></script>
+  <script src="js/views/today.js?v=20261206j"></script>
+  <script src="js/views/cardui.js?v=20261206j"></script>
+  <script src="js/views/play.js?v=20261206j"></script>
+  <script src="js/views/deck.js?v=20261206j"></script>
+  <script src="js/views/catalog.js?v=20261206j"></script>
+  <script src="js/views/journal.js?v=20261206j"></script>
+  <script src="js/views/reads.js?v=20261206j"></script>
+  <script src="js/views/feed.js?v=20261206j"></script>
+  <script src="js/views/team.js?v=20261206j"></script>
+  <script src="js/views/settings.js?v=20261206j"></script>
+  <script src="js/views/admin.js?v=20261206j"></script>
+  <script src="js/views/tutorial.js?v=20261206j"></script>
+  <script src="js/views/intake.js?v=20261206j"></script>
+  <script src="js/app.js?v=20261206j"></script>
 </body>
 </html>

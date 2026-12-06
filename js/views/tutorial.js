@@ -43,7 +43,7 @@ function resetHints() {
 const introDone = () => state.me.onboarded || seenLocal(`intro:${state.me.id}`);
 
 function startTutorial() {
-  try { sessionStorage.setItem("intro-session", "1"); } catch (_) {}
+  try { sessionStorage.setItem("intro-session", Game.today()); } catch (_) {}
   if (location.hash && location.hash !== "#today") { location.hash = "#today"; }
   let i = 0;
   const spot = h("div", { class: "tour-spot" });

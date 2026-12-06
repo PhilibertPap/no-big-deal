@@ -144,15 +144,19 @@ function guessRow(attempt, onPick, talk = false) {
 }
 const TALK_LABELS = { accepted: "Kept it going", rejected: "It died out" };
 
-// The guess is asked on the first cards, then only now and then (same answer for the same card on every render),
-// always on chapter tests. Enough to see the gap without turning it into a chore.
+// "Chance they say yes?" only on cards where a no is a real option: a favour, a discount, a number, an invite,
+// joining a group. Not on "ask the time" (always yes) nor "message an old friend" (no yes or no at all).
+const ODDS_YES = /\b(invite|borrow|lend|discount|for free|free (sample|taste|refill)|upgrade|their number|your number|phone number|instagram|socials|let you|let me|can i|could you|would you|may i|join (you|them|their|in)|to join|if (you|we|the two of you) (can|could)|if they mind|to have (lunch|coffee|a coffee|a drink)|to grab (lunch|coffee|a coffee|a drink|a bite)|propose a|for a raise|a better grade|a job|an internship|to introduce you|to share|in your own cup|a favour|a favor|a photo|a picture|a selfie|a sip|a bite|a taste|a sample|a lighter|a pen|a charger|a cigarette|change for|out for|on a date|for a date|coffee with|a drink with|lunch with|a walk with|to dance|for a dance|a refund|go ahead of|ask (them|him|her|someone|a stranger|a \w+) to (take|show|help|lend|swap|watch|hold|save|keep|teach|dance|play|sign|record|come|walk|share|give|try|draw|sing|split|switch|pass|guard|look after|wait|carry|film|explain))\b/i;
+const ODDS_NO = /\b(propose a plan|compliment|the time|directions|the way to|what they would|their pick|recommend\w*|starts a conversation|then swap|swap, then|seat (next to (someone|them) )?is free)\b/i;
+const hasOdds = c => !!c && c.kind !== "talk" && ODDS_YES.test(c.body || "") && !ODDS_NO.test(c.body || "");
+
+// On those cards: always the first few times, then one in two (same answer for the same card on every render)
 function asksGuess(attempt) {
   if (attempt.prediction != null) return true;
-  if (attempt.nerves != null) return false;   // never both on the same card
+  if (attempt.nerves != null || !hasOdds(cardFor(attempt))) return false;   // never both on the same card
   const G = state.data.guess || {};
-  if (state.attempts.filter(a => a.result).length < (G.always_first ?? 5)) return true;
-  if (cardFor(attempt).checkpoint) return true;
-  return Number(attempt.id) % (G.every || 3) === 0;
+  if (state.attempts.filter(a => a.prediction != null).length < (G.always_first ?? 3)) return true;
+  return Number(attempt.id) % (G.every || 2) === 0;
 }
 
 // Face-up card: guess, then the three result buttons; `extra` = small actions under them (Not today, Reroll)

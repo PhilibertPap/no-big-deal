@@ -17,6 +17,7 @@ async function loadData() {
   ]);
   if (state.me.is_admin) return;
   state.attempts = await q(sb.from("attempts").select("*").eq("user_id", state.me.id).order("created_at"));
+  await syncMyDuels().catch(() => {});   // a duel of yours taken by a teammate: its card joins your hand
   refreshRating();
 }
 
@@ -139,7 +140,35 @@ function authMode(mode) {
   el("auth-switch").onclick = () => authMode(signup ? "login" : "signup");
   el("auth-form").querySelector("input[name=password]").autocomplete = signup ? "new-password" : "current-password";
   el("auth-msg").textContent = "";
+  el("forgot-line").hidden = signup;
+  el("forgot-form").hidden = true;
   el("auth-form").querySelector("input").focus();
 }
+
+// Forgot password: a request for the admin (usernames have no email behind them)
+el("go-forgot").addEventListener("click", () => {
+  el("auth-form").hidden = true;
+  el("forgot-form").hidden = false;
+  el("forgot-msg").textContent = "";
+  el("forgot-form").querySelectorAll("label, #forgot-submit").forEach(x => { x.hidden = false; });
+  el("forgot-msg").classList.remove("ok");
+  const name = el("auth-form").querySelector("input[name=username]").value;
+  const input = el("forgot-form").querySelector("input[name=username]");
+  input.value = name; (name ? el("forgot-form").querySelector("input[name=note]") : input).focus();
+});
+el("forgot-back").addEventListener("click", () => authMode("login"));
+el("forgot-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const form = new FormData(e.target);
+  const btn = el("forgot-submit");
+  btn.disabled = true;
+  const { error } = await sb.from("password_requests").insert({ username: form.get("username").trim().toLowerCase(), note: form.get("note").trim() || null });
+  btn.disabled = false;
+  if (error) return (el("forgot-msg").textContent = errorText(error));
+  e.target.reset();
+  e.target.querySelectorAll("label, #forgot-submit").forEach(x => { x.hidden = true; });
+  el("forgot-msg").classList.add("ok");
+  el("forgot-msg").textContent = "Sent. The admin will send you a temporary password.";
+});
 el("go-signup").addEventListener("click", () => authMode("signup"));
 el("go-login").addEventListener("click", () => authMode("login"));

@@ -54,15 +54,60 @@ const READS = [
            "Asking may stay a little scary. The answer usually gets much quieter."] },
 ];
 
+// Now and then, when nothing above is due (every third day at most): one of these, in this order
+const MORE_READS = [
+  { id: "because", title: "Give a reason",
+    body: ["In a classic study, someone asked to cut in line at a photocopier. With no reason, 60% let them. With \"because I'm in a rush\", 94%.",
+           "With \"because I have to make copies\", which says nothing at all, still 93%.",
+           "For a small ask, a reason, any honest one, opens doors. \"Could you take a photo of us, it's our last day here\" lands better than \"Could you take a photo?\"."],
+    source: "Langer, Blank & Chanowitz (1978), Journal of Personality and Social Psychology" },
+  { id: "reach-out", title: "They'll be glad you wrote",
+    body: ["People sent a short message or a small gift to someone they had lost touch with, then guessed how it would be received.",
+           "They kept underestimating it. The other person was more surprised and more touched than they thought, and the more out of the blue the message, the bigger the gap.",
+           "That old friend you keep meaning to text: it won't be as weird as you think."],
+    source: "Liu, Rim, Min & Min (2022), Journal of Personality and Social Psychology" },
+  { id: "compliments", title: "Compliments land better than you think",
+    body: ["Before giving a compliment, people guessed how the other person would feel. They expected it to be awkward and not that welcome.",
+           "Then they gave it. The people complimented felt much better, and much less awkward, than predicted.",
+           "Specific works best: \"good choice of book\" beats \"nice\"."],
+    source: "Boothby & Bohns (2021), Personality and Social Psychology Bulletin" },
+  { id: "barista", title: "The barista counts",
+    body: ["Coffee-shop customers were asked either to be efficient, or to smile and have a short real exchange with the barista.",
+           "The ones who talked left in a better mood and felt more connected. Thirty seconds was enough.",
+           "Weak ties, the people you see without knowing them, weigh more in your day than you'd think."],
+    source: "Sandstrom & Dunn (2014), Social Psychological and Personality Science" },
+  { id: "deep-talk", title: "Go one question deeper",
+    body: ["Strangers in a study were asked to talk about deep things (what they're grateful for, a time they cried) instead of small talk.",
+           "Before, they expected it to be awkward. After, they found it less awkward, felt closer, and enjoyed it more than they'd predicted.",
+           "The other person is usually as curious as you are. Ask the second question."],
+    source: "Kardas, Kumar & Epley (2022), Journal of Personality and Social Psychology" },
+  { id: "hurts-less", title: "It hurts less, and for less long",
+    body: ["Ask people how bad a disappointment will feel and how long it will last: they almost always guess too much and too long.",
+           "Once it happens, the mind gets busy making sense of it and moving on, much faster than predicted.",
+           "Before your next card, picture the no. Then notice how long it actually stays with you."],
+    source: "Gilbert, Pinel, Wilson, Blumberg & Wheatley (1998), Journal of Personality and Social Psychology" },
+  { id: "mess", title: "Showing it is braver than it looks",
+    body: ["Showing you're unsure, admitting a mistake, saying you like someone: we judge it as weak when we do it.",
+           "When others do the very same thing, we see courage, and it makes us like them more.",
+           "Your \"sorry, this is a bit random but…\" looks better from the outside than from the inside."],
+    source: "Bruk, Scholl & Bless (2018), Journal of Personality and Social Psychology" },
+  { id: "ending", title: "When to leave",
+    body: ["In a study of hundreds of conversations, almost none ended when both people wanted them to. Each side guessed wrong about what the other wanted.",
+           "So don't read too much into how a chat ended. An awkward goodbye isn't a verdict on the talk.",
+           "Leave when you want to, with a simple \"nice talking to you\". It's fine."],
+    source: "Mastroianni, Gilbert, Cooney & Wilson (2021), PNAS" },
+].map(r => ({ ...r, when: "Now and then" }));
+
 const readSeen = id => (state.me.seen || {})[`read:${id}`] || seenLocal(`read:${state.me.id}:${id}`);
 const readDayKey = () => `read-day:${state.me.id}`;
-const readToday = () => { try { return localStorage.getItem(readDayKey()) === Game.today(); } catch (_) { return true; } };
+const lastReadDay = () => { try { return localStorage.getItem(readDayKey()) || ""; } catch (_) { return Game.today(); } };
+const readToday = () => lastReadDay() === Game.today();
 
 // Which read is due now, if any. One a day: when several are due, the first of READS comes today and the
 // others on the next days. Called from Story, queued after any other popup (whenFree).
 function dueRead(S) {
   if (state.me.is_admin || readToday() || !introDone()) return null;
-  try { if (sessionStorage.getItem("intro-session")) return null; } catch (_) {}   // first visit: the intro is enough
+  try { if (sessionStorage.getItem("intro-session") === Game.today()) return null; } catch (_) {}   // the day of the intro: the intro is enough (a phone tab can stay open for days)
   const a = state.attempts, s = streak();
   const nos = a.filter(x => x.result === "rejected").length;
   const story = a.filter(x => Game.isMain(x));
@@ -73,7 +118,10 @@ function dueRead(S) {
   if (s.best >= 3 && s.current <= 1 && story.some(Game.isDone)) cand.push("streak-back");
   if (story.some(x => cardFor(x).crush) || (S.card && S.card.crush)) cand.push("crush");
   if (S.week) cand.push(`ch${S.week}`);
-  return READS.find(r => cand.includes(r.id) && !readSeen(r.id)) || null;
+  const due = READS.find(r => cand.includes(r.id) && !readSeen(r.id));
+  if (due) return due;
+  if (lastReadDay() > Game.addDays(Game.today(), -3)) return null;   // the "now and then" ones: every third day at most
+  return MORE_READS.find(r => !readSeen(r.id)) || null;
 }
 
 function maybeRead(S) {
@@ -124,7 +172,7 @@ function openRead(r) {
 
 // Progress: the reads already opened, to read again
 function readsList() {
-  const seen = READS.filter(r => readSeen(r.id));
+  const seen = [...READS, ...MORE_READS].filter(r => readSeen(r.id));
   if (!seen.length) return null;
   return h("section", { class: "reads" },
     h("h3", {}, "Short reads"),

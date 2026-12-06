@@ -110,16 +110,33 @@ function ranking(members, attempts) {
              streak: Game.streakInfo(mine, state.cards, state.data).current };
   }).sort((a, b) => b.week - a.week || b.rating - a.rating);
 
-  return h("section", { class: "ranking" },
-    h("h3", {}, "This week"),
+  // What chips are: a card the first time the ranking scrolls into view, then behind "What are chips?"
+  const help = h("div", { class: "hint-card chips-help", hidden: true },
+    h("p", { class: "hint-title" }, icon("chip"), " Chips"),
+    h("p", {}, `Every card you play wins chips for this ranking: today's card ${C.story}, the warm-up ${C.warmup}, a side quest ${C.side} (${C.side_max} a day count). A yes or a no, same chips.`),
+    h("p", { class: "muted small" }, "Back to zero every Monday."),
+    h("button", { class: "small secondary", onclick: () => { help.hidden = true; markSeenKey("chips-help"); } }, "Got it"));
+  const sec = h("section", { class: "ranking" },
+    h("div", { class: "row between rank-head" },
+      h("h3", {}, "This week"),
+      h("button", { class: "link-btn small", onclick: () => { help.hidden = !help.hidden; } }, "What are chips?")),
+    help,
     h("div", { class: "rank-list" }, rows.map((r, i) => h("div", { class: `rank-row${r.id === state.me.id ? " me" : ""}` },
       h("span", { class: "rank-pos" }, String(i + 1)),
       avatar(r.name, r.id === state.me.id),
       h("div", { class: "grow" },
         h("strong", {}, r.name),
         h("span", { class: "muted small rank-sub" }, `Streak ${r.streak} · Rating ${fmtNum(r.rating)}`)),
-      h("span", { class: `rank-pts${r.week === 0 ? " zero" : ""}`, title: "Chips this week" }, icon("chip"), String(r.week))))),
-    h("p", { class: "muted small center" }, `Chips since Monday: story card ${C.story}, warm-up ${C.warmup}, side quests ${C.side} (${C.side_max} a day count).`));
+      h("span", { class: `rank-pts${r.week === 0 ? " zero" : ""}`, title: "Chips this week" }, icon("chip"), String(r.week))))));
+  if (!seenKey("chips-help") && "IntersectionObserver" in window) {
+    const io = new IntersectionObserver(es => {
+      if (!es.some(e => e.isIntersecting)) return;
+      io.disconnect();
+      help.hidden = false; help.classList.add("pop-in");
+    }, { threshold: 0.4 });
+    requestAnimationFrame(() => io.observe(sec));
+  }
+  return sec;
 }
 
 function teamSettings(team, members, owner) {

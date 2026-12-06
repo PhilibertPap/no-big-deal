@@ -25,9 +25,9 @@ function reveal(id) {
 
 const savePlaces = () => { try { localStorage.setItem("playPlaces", JSON.stringify(playOpts.places)); } catch (_) {} };
 const handSize = () => state.data.draw?.hand_size || 3;
-// Today's side quests not played yet, plus a duel taken yesterday
+// Today's side quests not played yet, plus a duel from the last two days
 const hand = () => state.attempts.filter(a => Game.isSit(a) && !a.result &&
-  (a.day === Game.today() || (a.duel_id && a.day >= Game.addDays(Game.today(), -1)))).sort(Game.byTime);
+  (a.day === Game.today() || (a.duel_id && a.day >= Game.addDays(Game.today(), -2)))).sort(Game.byTime);
 
 // One card for the ticked place with the fewest cards in hand (ties at random), never a card already drawn today
 async function drawOne(stretch = false) {
@@ -98,12 +98,13 @@ function handView(cards) {
   const open = cards.find(a => a.id === openId) || cards.find(a => !rev.has(a.id)) || cards[0];
   openId = open.id;
   // Fanned out like a hand of cards: tilted, the open one raised
+  // (a duel can come on top of a full hand: 4 cards or more spread the same way, closer together)
   const n = cards.length;
-  const fan = [[0], [-7, 7], [-10, 0, 10]][Math.min(n, 3) - 1];
   const mini = (a, i) => {
     const c = cardFor(a), d = c.difficulty, up = rev.has(a.id), on = a.id === open.id;
-    const rot = fan[i] ?? 0;
-    const left = n === 1 ? 36 : n === 2 ? [19, 53][i] : [6, 36, 66][i];
+    const t = n === 1 ? 0.5 : i / (n - 1);
+    const rot = n === 1 ? 0 : Math.round((t - 0.5) * (n === 2 ? 14 : 20));
+    const left = n === 1 ? 36 : n === 2 ? [19, 53][i] : Math.round(6 + 60 * t);
     const style = `left:${left}%; top:${on ? 0 : Math.abs(rot) * 2 + 10}px; transform: rotate(${rot}deg)`;
     return h("button", { class: `mini-card${up ? ` suit-${d}` : " back"}${on ? " on" : ""}${a.duel_id ? " duel" : ""}`, style, role: "listitem", "data-id": a.id,
       onclick: () => { openId = a.id; renderPlay(); }, "aria-label": up ? `${c.title}, level ${d}` : `Card face down, ${PLACE_LABEL[c.place] || "side quest"}` },

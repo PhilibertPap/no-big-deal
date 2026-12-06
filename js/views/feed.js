@@ -1,6 +1,8 @@
 // Shared journal entries as posts, with reactions and collapsible replies.
 // Players see their team's entries (RLS), the admin sees every shared entry.
-const REACTIONS = [{ kind: "thumbs", emoji: "👍" }, { kind: "strong", emoji: "💪" }];
+// Reactions, like WhatsApp: hold a post or a message (right-click on a computer), pick one. One per person.
+const EMOJI = { thumbs: "👍", heart: "❤️", laugh: "😂", wow: "😮", strong: "💪", fire: "🔥" };
+const KINDS = Object.keys(EMOJI);
 
 const rerender = () => route();
 
@@ -92,7 +94,10 @@ function duelItem(d, atts) {
       rerender();
     } catch (err) { alert(errorText(err)); }
   };
-  const status = d.accepted_by ? duelPlayers(d, atts)
+  // Your card of a taken duel, not played yet: straight to it (it sits in your side quest hand)
+  const myCard = d.accepted_by && state.attempts.find(a => a.duel_id === d.id && !a.result);
+  const play = myCard ? h("button", { class: "duel-accept", onclick: () => { openId = myCard.id; location.hash = "#play"; } }, "Play your card") : null;
+  const status = d.accepted_by ? [duelPlayers(d, atts), play]
     : left <= 0 ? h("p", { class: "muted small" }, "Nobody took it.")
     : mine ? h("p", { class: "muted small" }, `Waiting for a teammate · ${Math.ceil(left)} h left · `, h("button", { class: "link-btn", onclick: cancel }, "Cancel"))
     : h("button", { class: "duel-accept", onclick: accept }, "Take the duel");
@@ -160,21 +165,66 @@ async function renderFeed() {
     await feedPosts("No shared entry yet."));
 }
 
-function reactionPills(e) {
-  return REACTIONS.map(r => {
-    const list = (e.reactions || []).filter(x => x.kind === r.kind);
-    const mine = list.some(x => x.user_id === state.me.id);
-    return h("button", {
-      class: `pill${mine ? " active" : ""}`, "aria-pressed": mine ? "true" : "false",
-      onclick: async ev => {
-        ev.currentTarget.disabled = true;
-        if (mine) await q(sb.from("reactions").delete().match({ recap_id: e.id, user_id: state.me.id, kind: r.kind }));
-        else await q(sb.from("reactions").insert({ recap_id: e.id, kind: r.kind }));
-        rerender();
-      },
-    }, r.emoji, list.length ? h("span", { class: "num" }, String(list.length)) : null);
+// Hold (or right-click) a post or a message: calls fn. A short tap still does what it did.
+function onHold(node, fn) {
+  let t = null, x0 = 0, y0 = 0, held = 0;
+  const fire = () => { if (Date.now() - held < 700) return; held = Date.now(); fn(); };
+  const cancel = () => { clearTimeout(t); t = null; };
+  node.addEventListener("pointerdown", e => {
+    if (e.button > 0 || e.target.closest("button, a, input, textarea")) return;
+    x0 = e.clientX; y0 = e.clientY; t = setTimeout(() => { t = null; fire(); }, 420);
   });
+  node.addEventListener("pointermove", e => { if (t && Math.hypot(e.clientX - x0, e.clientY - y0) > 10) cancel(); });
+  ["pointerup", "pointercancel", "pointerleave"].forEach(ev => node.addEventListener(ev, cancel));
+  node.addEventListener("contextmenu", e => { if (e.target.closest("a, input, textarea")) return; e.preventDefault(); cancel(); fire(); });
+  node.addEventListener("click", e => { if (Date.now() - held < 700) { e.preventDefault(); e.stopPropagation(); } }, true);
+  node.classList.add("holdable");
 }
+
+// The emoji bar, just above what was held (below it near the top of the screen)
+function reactBar(anchor, mine, pick, alignRight = false) {
+  document.querySelector(".react-layer")?.remove();
+  const close = () => { document.removeEventListener("keydown", onKey); anchor.classList.remove("held"); layer.remove(); };
+  const onKey = e => { if (e.key === "Escape") close(); };
+  const bar = h("div", { class: "react-bar", role: "menu", "aria-label": "React" }, KINDS.map((k, i) =>
+    h("button", { class: `react-opt${mine === k ? " on" : ""}`, role: "menuitem", style: `--i:${i}`, "aria-label": k,
+      onclick: () => { close(); pick(k); } }, EMOJI[k])));
+  const layer = h("div", { class: "react-layer", onclick: e => { if (e.target === layer) close(); } }, bar);
+  document.body.append(layer);
+  anchor.classList.add("held");
+  const r = anchor.getBoundingClientRect(), bw = bar.offsetWidth, bh = bar.offsetHeight;   // offset*: not scaled by the pop-in
+  const top = r.top - bh - 8 > 60 ? r.top - bh - 8 : Math.min(r.bottom + 8, innerHeight - bh - 12);
+  const left = alignRight ? r.right - bw : r.left;
+  bar.style.top = `${top}px`;
+  bar.style.left = `${Math.max(8, Math.min(left, innerWidth - bw - 8))}px`;
+  document.addEventListener("keydown", onKey);
+  bar.querySelector(".react-opt").focus({ preventScroll: true });
+}
+
+// What people reacted: the emojis (most used first, 3 at most) and how many
+function reactSummary(list, onclick) {
+  if (!list.length) return null;
+  const count = {};
+  list.forEach(x => { count[x.kind] = (count[x.kind] || 0) + 1; });
+  const kinds = Object.keys(count).filter(k => EMOJI[k]).sort((a, b) => count[b] - count[a]);
+  const mine = list.some(x => x.user_id === state.me.id);
+  return h("button", { class: `react-sum${mine ? " mine" : ""}`, onclick, title: kinds.map(k => `${EMOJI[k]} ${count[k]}`).join("  "),
+    "aria-label": `${list.length} reaction${list.length === 1 ? "" : "s"}` },
+    h("span", { class: "react-emo" }, kinds.slice(0, 3).map(k => EMOJI[k]).join("")), list.length > 1 ? h("span", { class: "num" }, String(list.length)) : null);
+}
+
+// Posts: one reaction per person (picking the same one again takes it back)
+async function reactPost(e, kind) {
+  const mine = (e.reactions || []).find(x => x.user_id === state.me.id);
+  try {
+    if (mine) await q(sb.from("reactions").delete().match({ recap_id: e.id, user_id: state.me.id }));
+    if (!mine || mine.kind !== kind) await q(sb.from("reactions").insert({ recap_id: e.id, kind }));
+    markSeenKey("react-hint");
+  } catch (err) { alert(errorText(err)); }
+  rerender();
+}
+const myKind = (list, id = state.me.id) => (list || []).find(x => x.user_id === id)?.kind || null;
+const smileIcon = () => svgIcon("0 0 24 24", '<circle cx="11" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8.2" cy="10.3" r="1.1"/><circle cx="13.8" cy="10.3" r="1.1"/><path d="M7.8 14.2c1.8 2 4.6 2 6.4 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M20 3v5M17.5 5.5h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>', "smile-plus");
 
 // Delete button: admin on everything, users on their own replies
 function deleteBtn(label, what, fn) {
@@ -237,8 +287,9 @@ function post(e, dayAttempts) {
   const open = () => openChat(e, dayAttempts);
   const talk = h("button", { class: "pill", onclick: open, "aria-label": "Open the replies" },
     "💬", h("span", { class: "num" }, replies.length ? String(replies.length) : "Reply"));
+  const react = () => reactBar(art, myKind(e.reactions), k => reactPost(e, k));
 
-  return h("article", { class: "post" },
+  const art = h("article", { class: "post" },
     h("header", { class: "post-head" },
       avatar(e.author.username, mine),
       h("div", { class: "post-who" },
@@ -248,10 +299,15 @@ function post(e, dayAttempts) {
     postCard(dayAttempts),
     autoLines(e, dayAttempts),
     e.body ? h("p", { class: "post-body pre" }, e.body) : null,
-    h("div", { class: "post-actions" }, reactionPills(e), talk),
+    h("div", { class: "post-actions" },
+      reactSummary(e.reactions || [], react),
+      h("button", { class: "pill react-add", onclick: react, "aria-label": "React", title: "React (or hold the post)" }, smileIcon()),
+      talk),
     last ? h("button", { class: "reply-peek", onclick: open },
       h("span", { class: "peek-line" }, nameEl(last.author.username), h("span", {}, ` ${last.body}`)),
       replies.length > 1 ? h("span", { class: "peek-more" }, `See all ${replies.length} replies`) : null) : null);
+  onHold(art, react);
+  return art;
 }
 
 // Replies as a full-page conversation (like a chat app). Back button / phone back closes it.
@@ -279,9 +335,21 @@ function openThread(cfg) {
   };
   input.addEventListener("keydown", ev => { if (ev.key === "Enter" && !ev.shiftKey && matchMedia("(pointer: fine)").matches) { ev.preventDefault(); send(); } });
 
+  let reacts = [];
+  const pickReply = async (r, kind) => {
+    const was = myKind(reacts.filter(x => x.reply_id === r.id));
+    try {
+      if (was === kind) await q(sb.from("reply_reactions").delete().match({ reply_id: r.id, user_id: state.me.id }));
+      else await q(sb.from("reply_reactions").upsert({ reply_id: r.id, kind }, { onConflict: "reply_id,user_id" }));
+      markSeenKey("react-hint");
+      await load();
+    } catch (err) { alert(errorText(err)); }
+  };
   const bubble = r => {
     const me = r.author.username === state.me.username;
-    return h("div", { class: `bubble${me ? " mine" : ""}` },
+    const mineR = reacts.filter(x => x.reply_id === r.id);
+    const react = () => reactBar(node, myKind(mineR), k => pickReply(r, k), me);
+    const node = h("div", { class: `bubble${me ? " mine" : ""}${mineR.length ? " has-react" : ""}` },
       me ? null : nameEl(r.author.username),
       h("p", { class: "pre" }, r.body),
       h("span", { class: "bubble-foot" },
@@ -289,13 +357,18 @@ function openThread(cfg) {
         me || admin ? h("button", { class: "bubble-del", "aria-label": "Delete reply", onclick: async () => {
           if (!confirm("Delete this reply?")) return;
           try { await q(sb.from("replies").delete().eq("id", r.id)); changed = true; await load(); } catch (err) { alert(errorText(err)); }
-        } }, "Delete") : null));
+        } }, "Delete") : null),
+      reactSummary(mineR, react));
+    onHold(node, react);
+    return node;
   };
   const load = async () => {
     const replies = await q(sb.from("replies").select("id, body, created_at, author:profiles!replies_user_id_fkey(username)")
       .eq(cfg.key, cfg.id).order("created_at"));
+    reacts = replies.length ? await q(sb.from("reply_reactions").select("reply_id, user_id, kind").in("reply_id", replies.map(r => r.id))).catch(() => []) : [];
     mount(list,
       h("div", { class: "chat-origin" }, cfg.origin()),
+      replies.length && !seenKey("react-hint") ? h("p", { class: "chat-hint" }, "Hold a message to react") : null,
       replies.length ? replies.map(bubble) : h("p", { class: "chat-empty" }, "No reply yet. Say something nice."));
     list.scrollTop = list.scrollHeight;
   };
