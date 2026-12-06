@@ -109,9 +109,45 @@ function handFan(now, S, withWarmup, triedToday) {
   ];
 }
 
+// "How did it go?" in one tap (expectation vs reality), then an optional line for the day
+function feelBox(a) {
+  const box = h("section", { class: "feel-box" });
+  const draw = async () => {
+    if (!a.feel) {
+      return mount(box, h("p", { class: "feel-q" }, "How did it go?"),
+        h("div", { class: "feel-row" }, Object.entries(FEEL_LABEL).map(([k, label]) => h("button", { class: "secondary small",
+          onclick: async e => { e.currentTarget.disabled = true; try { a = await updateAttempt(a, { feel: k }); } catch (err) { alert(errorText(err)); } draw(); } },
+          label.replace(" than I thought", "").replace("As I thought", "As expected")))));
+    }
+    const team = await myTeamId().catch(() => null);
+    const text = h("textarea", { rows: 3, maxlength: 1000, placeholder: "A line about today: before, during, after…" });
+    const toTeam = h("input", { type: "checkbox", checked: !!team, disabled: !team });
+    const msg = h("p", { class: "muted small" });
+    mount(box,
+      h("p", { class: "feel-done" }, FEEL_LABEL[a.feel], "."),
+      h("details", { class: "add-line" },
+        h("summary", {}, "Add a line for today"),
+        text,
+        h("div", { class: "row between" },
+          h("label", { class: "switch" }, toTeam, h("span", { class: "slider" }), h("span", {}, team ? "On the team wall" : "Only you (no team)")),
+          h("button", { class: "small", onclick: async e => {
+            const body = text.value.trim();
+            if (!body) return text.focus();
+            e.currentTarget.disabled = true;
+            try { await saveLine(body, toTeam.checked); text.value = ""; msg.textContent = toTeam.checked ? "Added to your post on the wall." : "Saved, only you can see it."; }
+            catch (err) { alert(errorText(err)); }
+            e.currentTarget.disabled = false;
+          } }, "Save")),
+        msg));
+  };
+  draw();
+  return box;
+}
+
 // Today's card is done: the gain, the card with its stamp, guess vs result, deck count
 function collectedView(a) {
   const delta = state.R.deltas[a.id] || 0;
+  const chips = Game.chipsFor(state.attempts, a, state.data);
   const s = streak();
   const talk = isTalkCard(cardFor(a));
   const said = a.result === "accepted" ? (talk ? "It kept going." : "They said yes.") : (talk ? "It died out." : "They said no.");
@@ -123,17 +159,20 @@ function collectedView(a) {
   const owned = pool.filter(c => col[c.id]).length;
   return h("section", { class: "collected-view" },
     h("p", { class: "big-delta" }, fmtPts(delta)),
-    h("p", { class: "muted center" }, `Rating ${fmtNum(state.R.st.rating)} · ${s.current} day${s.current === 1 ? "" : "s"} in a row`),
+    h("p", { class: "muted center" }, `Rating ${fmtNum(state.R.st.rating)} · ${s.current} day${s.current === 1 ? "" : "s"} in a row`,
+      chips ? ` · +${chips} chips` : ""),
     h("div", { class: "collected-card" }, cardEl(cardFront(cardFor(a)), true), h("div", { class: "collected-stamp" }, stampEl(a))),
     h("div", { class: "recap-box" },
       h("p", {}, a.prediction != null ? ["You gave it ", h("b", {}, `${a.prediction}%`), `. ${said}`] : said),
       a.result === "rejected"
         ? h("p", { class: "muted" }, `A no counts as much as a yes: you asked. That's your ${ord(nos)} no${next ? `, next milestone at ${next}` : ""}.`)
         : h("p", { class: "muted" }, `Yes rate when you ask: ${yesRate(state.attempts)}.`)),
+    feelBox(a),
     h("p", { class: "muted center small" }, `Added to your deck · ${owned} / ${pool.length}`),
     h("a", { class: "button-link wide", href: "#play" }, "Want more? Side quests"));
 }
 
+const postedDay = new Set();
 async function renderToday() {
   const now = Game.today();
   const S = Game.storyState(state.cards, state.attempts, now, getSkip(now), profileOf(now));
@@ -172,12 +211,15 @@ async function renderToday() {
     state.me.track && state.me.goal && state.me.intake?.easy ? null : pathPanel(),
     storyHeader(S, now, mainToday.length > 0),
     doneStory.length ? null : statusLine(now),
-    main,
-    h("details", { class: "story-stats" }, h("summary", {}, "Your stats"), analyticsTabs()));
+    main);
   const v = el("view-today");
   dealIn([[`fan:${now}:${canWarm}:main`, v.querySelector(".fan-waiting") || v.querySelector(".fan-front")],
           [`fan:${now}:${canWarm}:front`, v.querySelector(".fan-waiting") ? v.querySelector(".fan-front") : null]]);
   const last = doneStory[doneStory.length - 1];
   if (last) { slamOnce(`stamp:${last.id}`, v.querySelector(".collected-stamp .stamp")); slamOnce(`slot:${last.id}`, v.querySelector(".ch-slot.today .stamp")); }
   if (warmPlayed) slamOnce(`stamp:${warmPlayed.id}`, v.querySelector(".mini-played .stamp"));
+  if (last && Game.isDone(last) && last.day === now) {
+    setTimeout(() => celebrateOnce(last), reduceMotion() ? 0 : 900);
+    if (!postedDay.has(now)) { postedDay.add(now); ensureDayPost(now).catch(() => {}); }   // the day's post on the team wall
+  }
 }

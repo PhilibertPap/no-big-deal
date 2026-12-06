@@ -163,6 +163,7 @@ function faceUpCard(attempt, after, extra = null) {
   const card = cardEl(cardFront(cardFor(attempt)), true);
   if (attempt.id === dealId) { card.classList.add("deal"); dealId = null; }
   const gains = Game.preview(state.R, attempt, state.data);
+  const counts = Object.values(gains).some(Boolean);   // past the daily cap of side quests: no rating shown
   const buttons = RESULTS.map(r => h("button", {
     class: r.cls,
     disabled: r.guess && attempt.prediction == null && asksGuess(attempt),
@@ -183,7 +184,7 @@ function faceUpCard(attempt, after, extra = null) {
       await wait(FLIP_MS);
       after();
     },
-  }, (talk && TALK_LABELS[r.key]) || r.label, h("small", {}, ` ${fmtPts(gains[r.key])}`)));
+  }, (talk && TALK_LABELS[r.key]) || r.label, counts ? h("small", {}, ` ${fmtPts(gains[r.key])}`) : null));
   const guess = asksGuess(attempt) ? guessRow(attempt, () => buttons.forEach(b => { if (b.dataset.guess) b.disabled = false; }), talk) : null;
   return [card, guess, h("div", { class: "actions" }, buttons), extra ? h("div", { class: "row center small-actions" }, extra) : null];
 }

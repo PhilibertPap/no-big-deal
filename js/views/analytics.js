@@ -93,7 +93,7 @@ function statTiles() {
 
   return h("div", { class: "tiles" },
     tile("Rating", fmtNum(state.R.st.rating), todays.length ? `${fmtPts(todayDelta)} today` : "—", deltaCls),
-    tile("Streak", `${streak().current}`, `best ${streak().best}${streak().freezes ? ` · ❄ ${streak().freezes}` : ""}`),
+    tile("Streak", `${streak().current}`, `best ${streak().best}${streak().freezes ? ` · jokers ${streak().freezes}` : ""}`),
     tile("Yes rate", yesRate(state.attempts), guessed ? `you guessed ${avgGuess(state.attempts)}` : "when you asked"));
 }
 

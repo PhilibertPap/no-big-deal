@@ -54,6 +54,7 @@ const ICONS = {
   flame: '<path d="M12 3c.8 2.9 4.5 4.6 4.5 9a4.5 4.5 0 0 1-9 0c0-1.8.8-3.1 1.8-4 .2 1.5 1 2.4 2.2 2.4C11.5 7.6 11 5.4 12 3z"/>',
   diamond: '<path d="M12 3.5l6 8.5-6 8.5-6-8.5z"/>',
   back: '<path d="M15 5l-7 7 7 7"/>',
+  chip: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3"/>',
   send: '<path d="M4 12l16-8-6 16-2.5-6.5z"/><path d="M11.5 13.5L20 4"/>',
 };
 function icon(name) {
@@ -121,3 +122,97 @@ function slamOnce(key, e) {
 }
 
 const tag = (isPublic, on = "Public", off = "Private") => h("span", { class: `tag${isPublic ? " tag-public" : ""}` }, isPublic ? on : off);
+
+// ---- streak panel (tap the flame): this week, jokers
+const jokerCards = s => h("span", { class: "jokers", title: `${s.freezes} of ${s.max} jokers` },
+  Array.from({ length: s.max }, (_, i) => h("span", { class: `joker-card${i < s.freezes ? " on" : ""}` }, "J")));
+
+function weekDots(s) {
+  const now = Game.today(), days = Game.validatedDays(state.attempts);
+  const monday = Game.addDays(now, -((new Date(`${now}T12:00`).getDay() + 6) % 7));
+  return h("div", { class: "week-dots", role: "list" }, ["M", "T", "W", "T", "F", "S", "S"].map((l, i) => {
+    const d = Game.addDays(monday, i);
+    const cls = days.has(d) ? "done" : s.frozen.includes(d) ? "joker" : d === now ? "today" : "";
+    return h("span", { role: "listitem", title: d }, l, h("i", { class: cls }, days.has(d) ? "✓" : s.frozen.includes(d) ? "J" : ""));
+  }));
+}
+
+function streakPanel() {
+  const old = document.querySelector(".streak-panel");
+  if (old) return old.remove();
+  const s = streak();
+  const panel = h("div", { class: "streak-panel", role: "dialog", "aria-label": "Streak" },
+    h("div", { class: "sp-head" }, h("span", { class: "sp-num" }, String(s.current)), h("span", { class: "muted" }, `day${s.current === 1 ? "" : "s"} in a row · best ${s.best}`)),
+    weekDots(s),
+    h("div", { class: "row between" },
+      h("div", { class: "jokers" }, jokerCards(s), h("span", { class: "small" }, `Jokers ${s.freezes} / ${s.max}`)),
+      h("span", { class: "muted small" }, s.next ? `next in ${s.next} day${s.next === 1 ? "" : "s"}` : "full")),
+    h("p", { class: "muted small" }, "Your story card keeps the streak. A joker covers a missed day by itself."));
+  const close = e => { if (!panel.contains(e.target)) { panel.remove(); document.removeEventListener("click", close); } };
+  document.body.append(panel);
+  setTimeout(() => document.addEventListener("click", close), 0);
+}
+
+// ---- once a day, after the story card: the streak card turns from yesterday's number to today's
+const celebratedKey = () => `celebrated:${state.me.id}:${Game.today()}`;
+function celebrateOnce(a) {
+  try { if (localStorage.getItem(celebratedKey())) return; localStorage.setItem(celebratedKey(), "1"); } catch (_) { return; }
+  const s = streak();
+  const delta = state.R.deltas[a.id] || 0, chips = Game.chipsFor(state.attempts, a, state.data);
+  const flip = h("div", { class: "flip-num", "aria-hidden": "true" }, h("div", { class: "old" }, String(Math.max(0, s.current - 1))), h("div", { class: "new" }, String(s.current)));
+  const close = () => overlay.remove();
+  const overlay = h("div", { class: "overlay celebrate", onclick: e => { if (e.target === overlay) close(); } },
+    h("div", { class: "modal", role: "dialog", "aria-modal": "true", "aria-label": `Streak: ${s.current} days` },
+      flip,
+      h("p", { class: "modal-title" }, `${s.current} day${s.current === 1 ? "" : "s"} in a row`),
+      h("div", { class: "celebrate-row" },
+        h("span", {}, "Rating ", h("b", {}, fmtNum(state.R.st.rating)), ` ${fmtPts(delta)}`),
+        chips ? h("span", {}, h("b", {}, `+${chips}`), " chips") : null,
+        h("span", { class: "jokers" }, jokerCards(s))),
+      s.next === 1 ? h("p", { class: "muted small" }, "One more day and you earn a joker.") : null,
+      h("button", { onclick: close }, "Nice")));
+  document.body.append(overlay);
+  overlay.querySelector("button").focus();
+  setTimeout(() => flip.classList.add("turned"), reduceMotion() ? 0 : 500);
+}
+
+// ---- the day's post on the team wall (one public recap per player and day)
+const FEEL_LABEL = { easier: "Easier than I thought", same: "As I thought", harder: "Harder than I thought" };
+let teamIdCache;
+async function myTeamId() {
+  if (teamIdCache === undefined) {
+    const rows = await q(sb.from("team_members").select("team_id").eq("user_id", state.me.id));
+    teamIdCache = rows.length ? rows[0].team_id : null;
+  }
+  return teamIdCache;
+}
+// Today's post, created empty if needed (its grey lines come from the cards of the day). Team players only.
+// One request at a time per day, so two callers never create two posts.
+const dayPostP = {};
+function ensureDayPost(day = Game.today()) {
+  if (!dayPostP[day]) dayPostP[day] = (async () => {
+    if (state.me.is_admin || !(await myTeamId())) return null;
+    const find = () => q(sb.from("recaps").select("id").eq("user_id", state.me.id).eq("day", day).eq("is_public", true));
+    const rows = await find();
+    if (rows.length) return rows[0].id;
+    try { return (await q(sb.from("recaps").insert({ day, body: "", is_public: true }).select().single())).id; }
+    catch (_) { return (await find())[0]?.id ?? null; }   // created meanwhile (another tab)
+  })().catch(err => { delete dayPostP[day]; throw err; });
+  return dayPostP[day];
+}
+// A written line: added to today's post (team) or kept private
+async function saveLine(body, toTeam, day = Game.today()) {
+  if (toTeam) {
+    const id = await ensureDayPost(day);
+    if (id) {
+      const [post] = await q(sb.from("recaps").select("body").eq("id", id));
+      return q(sb.from("recaps").update({ body: post && post.body ? `${post.body}\n${body}` : body }).eq("id", id));
+    }
+  }
+  return q(sb.from("recaps").insert({ day, body, is_public: false }));
+}
+async function updateAttempt(attempt, patch) {
+  const row = await q(sb.from("attempts").update(patch).eq("id", attempt.id).select().single());
+  state.attempts[state.attempts.findIndex(a => a.id === row.id)] = row;
+  return row;
+}

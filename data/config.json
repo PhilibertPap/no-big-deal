@@ -53,7 +53,7 @@
   },
   "streak": {
     "freeze_max": 2,
-    "freeze_per_situation": 10
+    "joker_every": 7
   },
   "anywhere": [
     "street",
@@ -218,5 +218,16 @@
       "open",
       "attract"
     ]
+  },
+  "elo": {
+    "offset": 1000,
+    "floor": 100,
+    "side_daily_max": 5
+  },
+  "chips": {
+    "story": 3,
+    "warmup": 1,
+    "side": 1,
+    "side_max": 2
   }
 }

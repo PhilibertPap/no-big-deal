@@ -10,6 +10,7 @@ try {
   if (Array.isArray(saved) && saved.length && saved.every(p => PICKABLE.includes(p))) playOpts.places = saved;
 } catch (_) {}
 let openId = null;   // card of the hand shown big
+let shareAsk = null; // side quest just done: "add it to today's post?"
 const pick = list => list[Math.floor(Math.random() * list.length)];
 
 // Cards arrive face down: tap to flip, like the story card. Revealed ids are kept per device.
@@ -26,12 +27,12 @@ const handSize = () => state.data.draw?.hand_size || 3;
 const hand = () => state.attempts.filter(a => a.day === Game.today() && Game.isSit(a) && !a.result).sort(Game.byTime);
 
 // One card for the ticked place with the fewest cards in hand (ties at random), never a card already drawn today
-async function drawOne() {
+async function drawOne(stretch = false) {
   const order = playOpts.places.length ? playOpts.places : ["any"];
   const inHand = p => hand().filter(a => cardFor(a).place === p).length;
   const least = Math.min(...order.map(inHand));
   const place = pick(order.filter(p => inHand(p) === least));
-  const opts = { duo: playOpts.duo, crush: state.me.goal === "ease" ? false : "any" };
+  const opts = { duo: playOpts.duo, crush: state.me.goal === "ease" ? false : "any", stretch };
   const card = Game.drawSituation(state.cards, state.attempts, state.R, state.data, { ...opts, places: [place] })
     || Game.drawSituation(state.cards, state.attempts, state.R, state.data, { ...opts, places: order })
     || Game.drawSituation(state.cards, state.attempts, state.R, state.data, { ...opts, places: ["any"] });
@@ -39,8 +40,13 @@ async function drawOne() {
   return card;
 }
 
+// The last slot of the hand gets a stretch card (a level above you) when the hand has none
 async function fillHand() {
-  while (hand().length < handSize()) if (!(await drawOne())) break;
+  while (hand().length < handSize()) {
+    const c = Math.round(Game.comfort(state.R.st, state.data));
+    const stretch = hand().length === handSize() - 1 && !hand().some(a => a.difficulty > c);
+    if (!(await drawOne(stretch))) break;
+  }
 }
 
 // Place tiles: a grid, tap to tick / untick (no sideways scrolling)
@@ -65,6 +71,7 @@ function duoSwitch(onChange) {
 }
 
 function setupPanel() {
+  const fun = Game.sidePlayedToday(state.attempts) >= sideMax();
   const draw = h("button", {
     class: "draw-btn", disabled: !playOpts.places.length,
     onclick: async e => {
@@ -72,8 +79,9 @@ function setupPanel() {
       try { await fillHand(); } catch (err) { alert(errorText(err)); }
       renderPlay();
     },
-  }, `Draw my hand · ${handSize()} cards`);
+  }, fun ? "Keep playing for fun" : `Draw my hand · ${handSize()} cards`);
   return h("section", { class: "play-setup" },
+    fun ? h("p", { class: "hint-card" }, `That's ${sideMax()} side quests today, well played. The next ones don't change your rating or chips.`) : null,
     h("p", { class: "opt-label" }, "Where are you, or where will you be today?"),
     placeGrid(renderPlay),
     h("div", { class: "opts" }, duoSwitch(renderPlay)),
@@ -103,7 +111,8 @@ function handView(cards) {
   const afterPlay = async () => {
     openId = null;
     refreshRating();
-    try { await fillHand(); } catch (err) { alert(errorText(err)); }
+    // Past the daily cap, the hand no longer refills by itself
+    if (Game.sidePlayedToday(state.attempts) < sideMax()) { try { await fillHand(); } catch (err) { alert(errorText(err)); } }
     renderPlay();
   };
   const where = h("details", { class: "play-more" },
@@ -111,7 +120,7 @@ function handView(cards) {
     h("p", { class: "muted small" }, "Changes apply to the next cards you draw."),
     placeGrid(renderPlay), h("div", { class: "opts" }, duoSwitch(renderPlay)));
   const big = rev.has(open.id)
-    ? faceUpCard(open, afterPlay)
+    ? faceUpCard(open, () => { const a = state.attempts.find(x => x.id === open.id); if (a && Game.isDone(a)) shareAsk = a.id; return afterPlay(); })
     : faceDownCard("Tap to flip", async () => { reveal(open.id); return cardFor(open); }, renderPlay);
   return [
     h("div", { class: "hand hand-fan", role: "list", "aria-label": "Your hand" }, cards.map(mini)),
@@ -120,18 +129,37 @@ function handView(cards) {
   ];
 }
 
-function dayNote(doneCount) {
-  if (Game.validatedToday(state.attempts)) return doneCount ? `${doneCount} done today · day validated` : "Day validated";
-  return doneCount === 1 ? "1 done · one more validates your day" : "Two side quests validate your day";
+// Only the first few side quests of a day count (rating and chips): enough for a morning and a night out
+const sideMax = () => state.data.elo.side_daily_max;
+function dayNote() {
+  const n = Game.sidePlayedToday(state.attempts);
+  return n >= sideMax() ? `${n} played today · the next ones are just for fun` : `${n} / ${sideMax()} side quests today count for your rating`;
+}
+
+// Small bar after a side quest: add it to today's post on the team wall (team players only)
+function shareBar() {
+  const a = state.attempts.find(x => x.id === shareAsk);
+  if (!a || a.shared || !teamIdCache) return null;
+  const bar = h("div", { class: "share-bar" },
+    h("span", { class: "grow" }, "Add ", h("b", {}, a.title), " to today's post?"),
+    h("button", { class: "small", onclick: async e => {
+      e.currentTarget.disabled = true;
+      try { await updateAttempt(a, { shared: true }); await ensureDayPost(); shareAsk = null; bar.replaceChildren(h("span", { class: "muted" }, "Added to your post on the team wall.")); }
+      catch (err) { alert(errorText(err)); }
+    } }, "Add"),
+    h("button", { class: "icon-btn share-x", "aria-label": "No thanks", onclick: () => { shareAsk = null; bar.remove(); } }, "×"));
+  return bar;
 }
 
 async function renderPlay() {
   const todays = state.attempts.filter(a => a.day === Game.today() && Game.isSit(a));
   const cards = hand();
+  await myTeamId().catch(() => null);
   mount(el("view-play"),
     pageHead("Side quests", "Extra cards, wherever you are."),
     firstVisitTip("play"),
-    h("p", { class: "muted small center" }, dayNote(todays.filter(Game.isDone).length)),
+    shareBar(),
+    h("p", { class: "muted small center" }, dayNote()),
     cards.length ? handView(cards) : setupPanel(),
     resultList(todays));
   dealIn([...document.querySelectorAll("#view-play .hand-fan .mini-card")].map(e => [`sq:${e.dataset.id}`, e]));

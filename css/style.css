@@ -727,7 +727,7 @@ h1.story-day { font-family: var(--display); font-weight: var(--display-weight); 
 .big-delta { font-family: var(--display); font-weight: var(--display-weight); font-size: 3.4rem; line-height: 1; color: var(--accent); margin: 0.4rem 0 0.2rem; }
 .collected-card { position: relative; max-width: 230px; margin: 1.2rem auto 0.9rem; transform: rotate(-2deg); }
 .collected-card .card { margin: 0; max-width: 230px; }
-.collected-stamp { position: absolute; left: 12%; bottom: 16%; z-index: 2; }
+.collected-stamp { position: absolute; left: 7%; bottom: 5%; z-index: 2; }
 .recap-box { background: var(--surface); border-radius: var(--r-lg); padding: 0.75rem 1rem; text-align: left; }
 .recap-box p { margin: 0.2rem 0; }
 .button-link.wide { display: block; text-align: center; margin: 0.9rem 0 0; }
@@ -854,3 +854,58 @@ body.chat-open { overflow: hidden; }
 /* card table: level 1 is the white chip (dark on paper), not green on the felt */
 [data-theme="felt"] .suit-1 { --suit: #efe6cf; --psuit: #3b3a36; }
 [data-theme="felt"] { --blue: #6aa8f2; --ruby: #ef6b6b; --violet: #b39cf5; }
+
+.rank-pts svg { width: 16px; height: 16px; margin-right: 0.25rem; vertical-align: -2px; opacity: 0.8; }
+
+/* streak: the flame opens a small panel; jokers (streak freezes) */
+button.hud-pill { background: none; border: none; color: var(--fg); cursor: pointer; font-weight: 400; }
+button.hud-pill:hover { filter: none; opacity: 0.85; }
+.hud-streak.iced svg { color: #7cc4ff; }
+.streak-panel { position: fixed; z-index: 55; top: 58px; left: 50%; translate: -50% 0; width: min(360px, calc(100vw - 24px)); background: var(--surface); border-radius: var(--r-lg); padding: 1rem 1.1rem; box-shadow: 0 14px 40px rgba(0,0,0,0.45); animation: drop 0.18s ease-out; }
+@keyframes drop { from { opacity: 0; transform: translateY(-8px); } }
+.streak-panel .sp-head { display: flex; align-items: baseline; gap: 0.5rem; }
+.streak-panel .sp-num { font-family: var(--display); font-weight: var(--display-weight); font-size: 2.4rem; line-height: 1; }
+.week-dots { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 0.8rem 0; text-align: center; }
+.week-dots span { font-size: 0.7rem; color: var(--muted); }
+.week-dots i { display: flex; align-items: center; justify-content: center; margin: 0.2rem auto 0; width: 30px; height: 30px; border-radius: 50%; border: 1.5px dashed var(--line); font-style: normal; font-size: 0.9rem; }
+.week-dots i.done { background: var(--sec-story); border: none; color: var(--on-accent); }
+.week-dots i.joker { border: 1.5px solid #7cc4ff; color: #7cc4ff; }
+.week-dots i.today { border-style: solid; border-color: var(--fg); }
+.jokers { display: flex; align-items: center; gap: 0.5rem; }
+.joker-card { width: 24px; height: 33px; border-radius: 4px; border: 1.5px solid var(--line); display: inline-flex; align-items: center; justify-content: center; font-size: 0.8rem; color: var(--faint); }
+.joker-card.on { background: var(--paper); color: #7a2cc4; border: none; font-weight: 700; rotate: -6deg; }
+.joker-card.on + .joker-card.on { rotate: 5deg; }
+
+/* end of the story card, once a day: the streak card turns to the new number */
+.celebrate .modal { text-align: center; }
+.flip-num { perspective: 600px; width: 110px; height: 150px; margin: 0.6rem auto 0.4rem; position: relative; }
+.flip-num > div { position: absolute; inset: 0; border-radius: 12px; display: flex; align-items: center; justify-content: center;
+  font-family: var(--display); font-weight: var(--display-weight); font-size: 3.6rem; backface-visibility: hidden; transition: transform 0.6s cubic-bezier(.3,.7,.3,1); }
+.flip-num .old { background: var(--surface-2); color: var(--muted); }
+.flip-num .new { background: var(--paper); color: var(--paper-ink); transform: rotateY(180deg); box-shadow: inset 0 8px 0 var(--sec-story); }
+.flip-num.turned .old { transform: rotateY(-180deg); }
+.flip-num.turned .new { transform: rotateY(0); }
+.celebrate-row { display: flex; justify-content: center; gap: 1.2rem; margin: 0.8rem 0 1rem; font-size: 0.9rem; color: var(--muted); }
+.celebrate-row b { color: var(--fg); font-family: var(--display); font-weight: var(--display-weight); }
+@media (prefers-reduced-motion: reduce) { .flip-num > div { transition: none; } }
+
+/* how did it go, and a line for the day */
+.feel-box { background: var(--surface); border-radius: var(--r-lg); padding: 0.75rem 1rem; margin-top: 0.6rem; text-align: left; }
+.feel-q { font-weight: 700; margin: 0 0 0.5rem; }
+.feel-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; }
+.feel-row button { padding: 0.55rem 0.3rem; }
+.feel-done { margin: 0 0 0.3rem; font-weight: 700; }
+.add-line summary { cursor: pointer; color: var(--muted); font-size: 0.9rem; }
+.add-line textarea { margin: 0.5rem 0; }
+/* wall: grey lines from the day's cards */
+.auto-lines { list-style: none; margin: 0.6rem 0 0.4rem; padding: 0; display: flex; flex-direction: column; gap: 0.3rem; }
+.auto-lines li { display: flex; align-items: center; flex-wrap: wrap; gap: 0.45rem; font-size: 0.82rem; color: var(--muted); }
+.auto-lines .stamp.sm { font-size: 0.6rem; }
+.auto-feel { color: var(--faint); }
+.auto-feel::before { content: "· "; }
+.share-bar { display: flex; align-items: center; gap: 0.5rem; background: var(--surface); border-radius: var(--r); padding: 0.5rem 0.4rem 0.5rem 0.8rem; margin: 0 auto 0.8rem; max-width: 380px; font-size: 0.9rem; }
+.share-bar .share-x { position: static; }
+
+.feel-line { text-align: center; color: var(--muted); margin: 0.6rem 0 1rem; }
+.feel-line b { color: var(--fg); font-family: var(--display); font-weight: var(--display-weight); }
+.wide-btn { display: block; margin: 0.5rem auto 1rem; }

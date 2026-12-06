@@ -14,7 +14,7 @@ async function feedPosts(emptyText) {
 
   const userIds = [...new Set(entries.map(e => e.user_id))];
   const days = [...new Set(entries.map(e => e.day))];
-  const attempts = await q(sb.from("attempts").select("user_id, day, challenge_id, title, difficulty, result, mode, role, created_at")
+  const attempts = await q(sb.from("attempts").select("user_id, day, challenge_id, title, difficulty, result, mode, role, feel, shared, created_at")
     .in("user_id", userIds).in("day", days).not("result", "is", null));
 
   return h("div", { class: "feed" },
@@ -42,7 +42,7 @@ async function renderFeed() {
 
 function reactionPills(e) {
   return REACTIONS.map(r => {
-    const list = e.reactions.filter(x => x.kind === r.kind);
+    const list = (e.reactions || []).filter(x => x.kind === r.kind);
     const mine = list.some(x => x.user_id === state.me.id);
     return h("button", {
       class: `pill${mine ? " active" : ""}`, "aria-pressed": mine ? "true" : "false",
@@ -92,12 +92,27 @@ function whereLabel(dayAttempts) {
   if (c.place) return `Side quest · ${PLACE_LABEL[c.place]}`;
   return null;
 }
+// Grey lines like a chat app's system messages: the story card of the day, side quests the player added
+function autoLines(e, dayAttempts) {
+  const lines = [];
+  const main = dayAttempts.filter(a => Game.isMain(a) && Game.isDone(a)).sort(Game.byTime).pop();
+  if (main) {
+    const c = cardFor(main);
+    const where = c.mode === "story" && c.week && c.day ? `Chapter ${c.week} · Day ${c.day}` : c.mode === "intake" ? "First card" : "Story card";
+    lines.push(h("li", {}, h("span", {}, `${where} · ${main.title}`), stampEl(main, "sm"), main.feel ? h("span", { class: "auto-feel" }, FEEL_LABEL[main.feel]) : null));
+  } else if (e.day === Game.today()) lines.push(h("li", {}, h("span", {}, "Story card not played yet")));
+  dayAttempts.filter(a => Game.isSit(a) && a.shared && Game.isDone(a)).sort(Game.byTime).forEach(a => {
+    const c = cardFor(a);
+    lines.push(h("li", {}, h("span", {}, `Side quest${c.place ? ` · ${PLACE_LABEL[c.place]}` : ""} · ${a.title}`), stampEl(a, "sm")));
+  });
+  return lines.length ? h("ul", { class: "auto-lines" }, lines) : null;
+}
 const postSub = (e, dayAttempts) => [whereLabel(dayAttempts), fmtDay(e.day, { day: "numeric", month: "short" })].filter(Boolean).join(" · ");
 
 function post(e, dayAttempts) {
   const mine = e.user_id === state.me.id;
   const admin = state.me.is_admin;
-  const replies = [...e.replies].sort((a, b) => a.created_at.localeCompare(b.created_at));
+  const replies = [...(e.replies || [])].sort((a, b) => a.created_at.localeCompare(b.created_at));
   const last = replies[replies.length - 1];
   const open = () => openChat(e, dayAttempts);
   const talk = h("button", { class: "pill", onclick: open, "aria-label": "Open the replies" },
@@ -108,10 +123,11 @@ function post(e, dayAttempts) {
       avatar(e.author.username, mine),
       h("div", { class: "post-who" },
         nameEl(e.author.username),
-        h("span", { class: "post-sub" }, postSub(e, dayAttempts), h("span", { class: "faint" }, ` · ${fmtAgo(e.created_at)}`))),
+        h("span", { class: "post-sub" }, fmtDay(e.day, { weekday: "short", day: "numeric", month: "short" }), h("span", { class: "faint" }, ` · ${fmtAgo(e.created_at)}`))),
       admin ? deleteBtn("Delete post", "post (and its replies)", () => q(sb.from("recaps").delete().eq("id", e.id))) : null),
     postCard(dayAttempts),
-    h("p", { class: "post-body pre" }, e.body),
+    autoLines(e, dayAttempts),
+    e.body ? h("p", { class: "post-body pre" }, e.body) : null,
     h("div", { class: "post-actions" }, reactionPills(e), talk),
     last ? h("button", { class: "reply-peek", onclick: open },
       h("span", { class: "peek-line" }, nameEl(last.author.username), h("span", {}, ` ${last.body}`)),
@@ -155,7 +171,8 @@ function openChat(e, dayAttempts) {
       h("div", { class: "chat-origin" },
         postCard(dayAttempts),
         nameEl(e.author.username),
-        h("p", { class: "pre" }, e.body),
+        autoLines(e, dayAttempts),
+        e.body ? h("p", { class: "pre" }, e.body) : null,
         h("span", { class: "bubble-foot" }, postSub(e, dayAttempts))),
       replies.length ? replies.map(bubble) : h("p", { class: "chat-empty" }, "No reply yet. Say something nice."));
     list.scrollTop = list.scrollHeight;

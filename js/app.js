@@ -26,9 +26,12 @@ const streak = (attempts = state.attempts) => Game.streakInfo(attempts, state.ca
 function renderStats(tab) {
   el("stats").hidden = state.me.is_admin;
   if (state.me.is_admin) return;
-  const s = streak().current;
+  const s = streak();
+  const yesterday = Game.addDays(Game.today(), -1);
+  const iced = s.frozen.includes(yesterday) && !s.doneToday;
   mount(el("stats"),
-    h("span", { class: `hud-pill hud-streak${s ? "" : " cold"}`, title: "Streak (days in a row)" }, icon("flame"), String(s)),
+    h("button", { class: `hud-pill hud-streak${s.current ? "" : " cold"}${iced ? " iced" : ""}`, "aria-label": `Streak: ${s.current} days. Open`,
+      onclick: e => { e.stopPropagation(); streakPanel(); } }, icon("flame"), String(s.current)),
     h("span", { class: "hud-pill hud-rating", title: "Rating" }, icon("diamond"), fmtNum(state.R.st.rating)));
 }
 

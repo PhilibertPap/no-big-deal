@@ -31,7 +31,7 @@ async function renderTeam() {
     firstVisitTip("team"),
     requests.length ? requestList(requests, members.length) : null,
     h("h3", {}, "Wall"),
-    await feedPosts("Nothing shared yet. Write in your Journal and tick “Share with team”."),
+    await feedPosts("Nothing yet. Your day shows up here once you play your story card."),
     ranking(members, attempts),
     members.length < TEAM_MAX ? inviteButton() : null,
     teamSettings(team, members, owner));
@@ -99,14 +99,14 @@ function requestList(requests, size) {
         onclick: ev => rpcAndRefresh("answer_request", { target: r.user_id, accept: false }, ev.currentTarget) }, "Decline"))));
 }
 
-// This week's points (Monday → today), then streak and rating
+// This week's chips (Monday → today), capped per day, then streak and rating
 function ranking(members, attempts) {
   const from = weekStart(Game.today());
+  const C = state.data.chips;
   const rows = members.map(m => {
     const mine = attempts.filter(a => a.user_id === m.user_id);
     const R = Game.replay(mine, state.data);
-    const week = mine.filter(a => a.day >= from).reduce((s, a) => s + (R.deltas[a.id] || 0), 0);
-    return { id: m.user_id, name: m.profile.username, week: Math.round(week), rating: R.st.rating,
+    return { id: m.user_id, name: m.profile.username, week: Game.chipsSince(mine, state.data, from), rating: R.st.rating,
              streak: Game.streakInfo(mine, state.cards, state.data).current };
   }).sort((a, b) => b.week - a.week || b.rating - a.rating);
 
@@ -118,8 +118,8 @@ function ranking(members, attempts) {
       h("div", { class: "grow" },
         h("strong", {}, r.name),
         h("span", { class: "muted small rank-sub" }, `Streak ${r.streak} · Rating ${fmtNum(r.rating)}`)),
-      h("span", { class: `rank-pts${r.week < 0 ? " neg" : r.week === 0 ? " zero" : ""}` }, fmtPts(r.week))))),
-    h("p", { class: "muted small center" }, "Points earned since Monday."));
+      h("span", { class: `rank-pts${r.week === 0 ? " zero" : ""}`, title: "Chips this week" }, icon("chip"), String(r.week))))),
+    h("p", { class: "muted small center" }, `Chips since Monday: story card ${C.story}, warm-up ${C.warmup}, side quests ${C.side} (${C.side_max} a day count).`));
 }
 
 function teamSettings(team, members, owner) {

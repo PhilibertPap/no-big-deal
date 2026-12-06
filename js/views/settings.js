@@ -103,7 +103,7 @@ function statsTable() {
     ["Rating", fmtNum(state.R.st.rating)],
     ["Current streak", streak().current],
     ["Best streak", streak().best],
-    ["Streak freezes", streak().freezes],
+    ["Jokers", streak().freezes],
     ["Days validated", Game.validatedDays(a).size],
     ["No", resolved.filter(x => x.result === "rejected").length],
     ["Yes", resolved.filter(x => x.result === "accepted").length],

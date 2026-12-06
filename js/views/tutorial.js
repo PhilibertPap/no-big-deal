@@ -14,8 +14,8 @@ const TOUR = [
 
 // ---- one-time tips, shown at the top of a tab on the first visit
 const HINTS = {
-  play: { title: "Side quests", text: "Tick where you are today and draw a hand. No rerolls: a card leaves your hand when you play it. Two side quests validate your day too." },
-  journal: { title: "Journal", text: "A few lines on how it went: before, during, after. Private unless you tick “Share with team”." },
+  play: { title: "Side quests", text: "Tick where you are today and draw a hand. No rerolls: a card leaves your hand when you play it. They don't count for the streak: only the story card does." },
+  journal: { title: "Progress", text: "Your streak, rating and yes rate, then every day you played. You write on Story, right after the card." },
   team: { title: "Team", text: "Up to 7 friends. You see each other's week and shared journal entries. Invite friends with a link." },
 };
 // Seen once per account: stored on the profile (profiles.seen), with this browser as a fallback

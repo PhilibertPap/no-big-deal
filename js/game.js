@@ -7,16 +7,18 @@
 //    the main card's level. Attempts: mode 'story', role 'warmup' | 'main'.
 //  - situation: optional cards drawn on the Play page (place, duo, tone, crush filters)
 //
-// Public rating: starts at 0, never below 0. Base = 100 + 15 per level, a no pays like a yes,
-// a card harder than expected for you pays more (Elo-style), the story card gets a streak bonus.
-// Situation cards pay x0.4 with diminishing returns in the day (100/50/25/0 %); their chokes cost half.
+// Rating = an Elo (Glicko-like skill theta, shown as elo.offset + theta). One number: it is shown to the player
+// and it picks the cards. A no counts like a yes (you went), "didn't go" costs a little. A card that is easy
+// for you moves it a little, a hard one a lot; moves shrink as the estimate gets surer (u), so it rises fast
+// then levels off, and the hardest cards cap it in practice. Warm-ups and side quests weigh half, duo a
+// quarter; only the first elo.side_daily_max side quests of a day count.
 //
-// Hidden skill (theta, u): Glicko-like estimate used to pick situation cards and weight points.
-// Learns from both modes (situation weighted less, duo even less).
+// Chips = the weekly team ranking, capped per day so playing 50 cards is useless: story card 3, warm-up 1,
+// side quests 1 each for the first 2 of the day.
 //
-// Warm-ups pay warmup_mult, cost like a side quest when you don't go, and don't validate the day.
-// Day validated = main story card done, or 2 situation cards done. Streak freezes are earned
-// (story checkpoints, every N situation cards) and spent automatically on a missed day.
+// Day validated = the main story card done (yes or no). Side quests and warm-ups don't count for the streak.
+// Jokers (streak freezes): one every streak.joker_every days of streak, streak.freeze_max at most,
+// spent automatically on a missed day.
 const Game = (() => {
   const isDone = a => a.result === "accepted" || a.result === "rejected";
   const isSit = a => a.mode === "situation";
@@ -37,42 +39,31 @@ const Game = (() => {
 
   // ---- validated days, streak with freezes
   function validatedDays(attempts) {
-    const story = new Set(), sit = {};
-    for (const a of attempts) {
-      if (!isDone(a)) continue;
-      if (isSit(a)) sit[a.day] = (sit[a.day] || 0) + 1;
-      else if (isMain(a)) story.add(a.day);
-    }
-    for (const [d, n] of Object.entries(sit)) if (n >= 2) story.add(d);
-    return story;
+    return new Set(attempts.filter(a => isDone(a) && isMain(a)).map(a => a.day));
   }
   const validatedToday = (attempts, now = today()) => validatedDays(attempts).has(now);
 
-  // Walks every day from the first activity to today. Freezes are earned on story checkpoints and
-  // every `freeze_per_situation` situation cards done; a missed day (before today) uses one if available.
+  // Walks every day from the first story day to today. Every joker_every days of streak earn a joker
+  // (freeze_max at most); a missed day before today spends one if the streak is alive, else the streak resets.
+  // next = streak days still needed for the next joker.
   function streakInfo(attempts, cards, cfg, now = today()) {
-    const days = validatedDays(attempts);
-    const checkpoints = new Set(cards.filter(c => c.checkpoint).map(c => c.id));
-    const earnedOn = {};
-    let sitCount = 0;
-    for (const a of [...attempts].filter(isDone).sort(byTime)) {
-      if (!isSit(a) && checkpoints.has(a.challenge_id)) earnedOn[a.day] = (earnedOn[a.day] || 0) + 1;
-      if (isSit(a) && ++sitCount % cfg.streak.freeze_per_situation === 0) earnedOn[a.day] = (earnedOn[a.day] || 0) + 1;
-    }
+    const days = validatedDays(attempts), every = cfg.streak.joker_every, max = cfg.streak.freeze_max;
     const first = [...days].sort()[0];
-    let current = 0, best = 0, freezes = 0, frozen = [];
+    let current = 0, best = 0, freezes = 0, frozen = [], run = 0;
     if (first) {
       for (let d = first; d <= now; d = addDays(d, 1)) {
-        if (days.has(d)) current++;
-        else if (d < now) {
+        if (days.has(d)) {
+          current++; run++;
+          if (run % every === 0) freezes = Math.min(max, freezes + 1);
+        } else if (d < now) {
           if (freezes > 0 && current > 0) { freezes--; frozen.push(d); }
-          else current = 0;
+          else { current = 0; run = 0; }
         }
         best = Math.max(best, current);
-        freezes = Math.min(cfg.streak.freeze_max, freezes + (earnedOn[d] || 0));
       }
     }
-    return { current, best, freezes, frozen };
+    return { current, best, freezes, frozen, max, next: freezes >= max ? null : every - (run % every),
+             doneToday: days.has(now) };
   }
 
   // ---- story progression
@@ -143,61 +134,42 @@ const Game = (() => {
   const cardRating = (d, S) => S.card_rating_step * d + S.card_rating_offset;
   const expected = (st, d, S) => 1 / (1 + Math.pow(10, (-g(st.u) * (st.theta - cardRating(d, S))) / 400));
 
-  const initState = cfg => ({ rating: 0, theta: cfg.skill.start, u: cfg.skill.u_start, lastDay: null,
-                              validated: new Set(), storyByDay: {}, sitByDay: {} });
-  const clone = st => ({ ...st, validated: new Set(st.validated), storyByDay: { ...st.storyByDay }, sitByDay: { ...st.sitByDay } });
+  const initState = cfg => ({ rating: eloOf(cfg.skill.start, cfg), theta: cfg.skill.start, u: cfg.skill.u_start, lastDay: null,
+                              validated: new Set(), storyByDay: {}, sitByDay: {}, sitPlayed: {} });
+  const clone = st => ({ ...st, validated: new Set(st.validated), storyByDay: { ...st.storyByDay }, sitByDay: { ...st.sitByDay }, sitPlayed: { ...st.sitPlayed } });
+  const eloOf = (theta, cfg) => Math.max(cfg.elo.floor, Math.round(cfg.elo.offset + theta));
 
   function idle(st, day, S) {
     if (!st.lastDay || day === st.lastDay) return;
     const gap = daysBetween(st.lastDay, day) - 1;
     if (gap > 0) st.u = Math.min(S.u_start, Math.sqrt(st.u ** 2 + S.u_idle_per_day ** 2 * gap));
   }
-  function streakBefore(st, day) {
-    let d = addDays(day, -1), s = 0;
-    while (st.validated.has(d)) { s++; d = addDays(d, -1); }
-    return s;
+
+  // How much a card counts for the rating: story 1, warm-up and side quests less, nothing past the daily cap
+  function weightOf(st, a, cfg) {
+    const S = cfg.skill;
+    if (isSit(a)) return (st.sitPlayed[a.day] || 0) >= cfg.elo.side_daily_max ? 0 : a.duo ? S.duo_weight : S.situation_weight;
+    return isWarmup(a) ? S.situation_weight : 1;
   }
 
-  function rawDelta(st, a, result, cfg) {
-    const P = cfg.scoring, S = cfg.skill, d = a.difficulty;
-    const p = expected(st, d, S);
-    const base = P.base + P.per_level * (d - 1);
-    const sit = isSit(a), warm = isWarmup(a);
-    if (result === "choked") {
-      const doneStory = st.storyByDay[a.day] || 0;
-      let v = base * P.choke_mult * (0.5 + p);
-      if (sit || warm) v *= P.situation_choke_mult;
-      else if (doneStory) v *= P.choke_extra_mult;
-      return -Math.round(v);
-    }
-    const challenge = P.challenge_min + (P.challenge_max - P.challenge_min) * (1 - p);
-    const res = result === "rejected" ? P.rejected_mult : P.accepted_mult;
-    if (warm) return Math.round(base * res * challenge * (P.warmup_mult ?? 0.4));
-    if (sit) {
-      const n = st.sitByDay[a.day] || 0;
-      const k = P.situation_daily[Math.min(n, P.situation_daily.length - 1)];
-      return Math.round(base * res * challenge * P.situation_mult * k);
-    }
-    const n = st.storyByDay[a.day] || 0;
-    const extra = n === 0 ? 1 : P.extra_cards[Math.min(n - 1, P.extra_cards.length - 1)];
-    const bonus = n === 0 ? Math.min(P.streak_bonus_max, P.streak_bonus_per_day * streakBefore(st, a.day)) : 0;
-    return Math.round(base * res * challenge * extra * (1 + bonus));
-  }
-
-  function apply(st, a, cfg) {
+  // One card resolved: moves theta (and u), returns the change of the shown rating
+  function step(st, a, result, cfg) {
     const S = cfg.skill;
     idle(st, a.day, S);
-    const p = expected(st, a.difficulty, S);
     const before = st.rating;
-    st.rating = Math.max(0, st.rating + rawDelta(st, a, a.result, cfg));
-    const X = isDone(a) ? 1 : 0;
-    const fast = X && a.resolved_at && new Date(a.resolved_at) - new Date(a.created_at) <= S.fast_minutes * 60000;
-    const weight = isSit(a) ? (a.duo ? S.duo_weight : S.situation_weight) : isWarmup(a) ? S.situation_weight : 1;
-    st.theta += S.k * (st.u / S.u_start) * weight * (fast ? S.fast_weight : 1) * (X - p);
-    const surprise = Math.abs(X - p) > S.surprise && weight === 1;
-    st.u = surprise ? Math.min(S.u_start, st.u * S.surprise_boost) : Math.max(S.u_min, st.u * (1 - (1 - S.u_decay) * weight));
-    if (X) {
-      if (isSit(a)) { st.sitByDay[a.day] = (st.sitByDay[a.day] || 0) + 1; if (st.sitByDay[a.day] >= 2) st.validated.add(a.day); }
+    const weight = weightOf(st, a, cfg);
+    if (weight > 0) {
+      const p = expected(st, a.difficulty, S);
+      const X = result === "accepted" || result === "rejected" ? 1 : 0;
+      const fast = X && a.resolved_at && new Date(a.resolved_at) - new Date(a.created_at) <= S.fast_minutes * 60000;
+      st.theta += S.k * (st.u / S.u_start) * weight * (fast ? S.fast_weight : 1) * (X - p);
+      const surprise = Math.abs(X - p) > S.surprise && weight === 1;
+      st.u = surprise ? Math.min(S.u_start, st.u * S.surprise_boost) : Math.max(S.u_min, st.u * (1 - (1 - S.u_decay) * weight));
+      st.rating = eloOf(st.theta, cfg);
+    }
+    if (isSit(a)) st.sitPlayed[a.day] = (st.sitPlayed[a.day] || 0) + 1;
+    if (result === "accepted" || result === "rejected") {
+      if (isSit(a)) st.sitByDay[a.day] = (st.sitByDay[a.day] || 0) + 1;
       else if (isMain(a)) { st.storyByDay[a.day] = (st.storyByDay[a.day] || 0) + 1; st.validated.add(a.day); }
     }
     st.lastDay = a.day;
@@ -207,7 +179,7 @@ const Game = (() => {
   function replay(attempts, cfg) {
     const st = initState(cfg), deltas = {}, history = [];
     for (const a of attempts.filter(a => a.result).sort(byTime)) {
-      deltas[a.id] = apply(st, a, cfg);
+      deltas[a.id] = step(st, a, a.result, cfg);
       const last = history[history.length - 1];
       if (last && last.day === a.day) last.rating = st.rating;
       else history.push({ day: a.day, rating: st.rating });
@@ -215,14 +187,37 @@ const Game = (() => {
     return { st, deltas, history };
   }
 
+  // What each answer would do to the rating, before answering
   function preview(R, attempt, cfg) {
     const out = {};
-    for (const r of ["rejected", "accepted", "choked"]) {
-      const st = clone(R.st);
-      idle(st, attempt.day, cfg.skill);
-      out[r] = Math.max(0, st.rating + rawDelta(st, attempt, r, cfg)) - st.rating;
+    for (const r of ["rejected", "accepted", "choked"]) out[r] = step(clone(R.st), attempt, r, cfg);
+    return out;
+  }
+
+  // Side quests already played today (any answer) and whether the next one still counts
+  const sidePlayedToday = (attempts, now = today()) => attempts.filter(a => isSit(a) && a.day === now && a.result).length;
+
+  // ---- chips: weekly ranking, capped per day
+  function chipsByDay(attempts, cfg) {
+    const C = cfg.chips, out = {}, seen = {};
+    for (const a of attempts.filter(isDone).sort(byTime)) {
+      const s = seen[a.day] || (seen[a.day] = { story: false, warm: false, side: 0 });
+      let n = 0;
+      if (isSit(a)) { if (s.side < C.side_max) { s.side++; n = C.side; } }
+      else if (isWarmup(a)) { if (!s.warm) { s.warm = true; n = C.warmup; } }
+      else if (!s.story) { s.story = true; n = C.story; }
+      out[a.day] = (out[a.day] || 0) + n;
     }
     return out;
+  }
+  const chipsSince = (attempts, cfg, from) =>
+    Object.entries(chipsByDay(attempts, cfg)).reduce((s, [d, n]) => s + (d >= from ? n : 0), 0);
+  // Chips the card would earn (0 past the daily cap)
+  function chipsFor(attempts, attempt, cfg) {
+    const C = cfg.chips, day = attempts.filter(a => a.day === attempt.day && isDone(a) && a.id !== attempt.id);
+    if (isSit(attempt)) return day.filter(isSit).length < C.side_max ? C.side : 0;
+    if (isWarmup(attempt)) return day.some(isWarmup) ? 0 : C.warmup;
+    return day.some(isMain) ? 0 : C.story;
   }
 
   function comfort(st, cfg) {
@@ -238,7 +233,7 @@ const Game = (() => {
     return weights.length - 1;
   }
 
-  // opts: { places: ['any' | <place>, ...] (or place), duo (cards for two),
+  // opts: { places: ['any' | <place>, ...] (or place), duo (cards for two), stretch (a level above),
   //         crush: true | false | 'any' (mixed in, for the 'meet' goal) }. No more fun / serious split.
   function situationPool(cards, cfg, opts) {
     const base = cards.filter(c => c.mode === "situation" && c.active);
@@ -274,6 +269,12 @@ const Game = (() => {
     const lastSit = [...attempts].filter(a => isSit(a) && a.day === now && a.result).sort(byTime).pop();
     const cap = lastSit && lastSit.result === "choked" ? Math.max(1, lastSit.difficulty - 1) : 5;
     const easier = from.filter(x => x.difficulty <= cap);
+    // Stretch card (one per hand): a level above your comfort level, if there is one (not right after a "didn't go")
+    if (opts.stretch && cap === 5) {
+      const up = Math.min(5, Math.round(c) + 1);
+      const harder = from.filter(x => x.difficulty === up);
+      if (harder.length && up > Math.round(c)) return pick(harder);
+    }
     const levels = [...new Set((easier.length ? easier : from).map(x => x.difficulty))].sort();
     const weights = levels.map(d => Math.exp(-(((expected(st, d, S) - S.target_p) / S.target_width) ** 2)) + S.explore);
     const d = levels[weightedIndex(weights)];
@@ -300,5 +301,5 @@ const Game = (() => {
   }
 
   return { today, addDays, daysBetween, isSunday, byTime, isDone, isSit, isWarmup, isMain, validatedDays, validatedToday, streakInfo,
-           storyState, forPlayer, warmupFor, replay, preview, comfort, expected, drawSituation, situationPool, collection, dailyCard };
+           storyState, forPlayer, warmupFor, replay, preview, comfort, sidePlayedToday, chipsByDay, chipsSince, chipsFor, expected, drawSituation, situationPool, collection, dailyCard };
 })();

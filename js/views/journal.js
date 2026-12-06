@@ -1,53 +1,25 @@
-// Journal (Idée 1.G): each day is a hand (a round of the card game), on a score sheet: the cards played (stamped, with points and guesses), the total,
-// and that day's lines. Today's ticket sits on top with the composer.
+// Progress (the #journal tab): where you stand, then your past days as hands on a score sheet (cards stamped,
+// rating moves, guesses, how it felt, the lines you wrote). Read only: you write on Story, after the card.
 async function renderJournal() {
-  const today = Game.today();
-  const entries = await q(sb.from("recaps").select("id, day, body, is_public, created_at")
-    .eq("user_id", state.me.id).order("day", { ascending: false }).order("created_at", { ascending: false }));
-  const publishedToday = entries.some(e => e.day === today && e.is_public);
-
-  const text = h("textarea", { rows: 5, placeholder: "How did it go? What did you feel before, during, after?" });
-  const publish = h("input", { type: "checkbox", checked: state.me.is_public && !publishedToday, disabled: publishedToday });
-  const hint = h("p", { class: "hint" });
-  const updateHint = () => {
-    hint.textContent = publishedToday ? "You already shared an entry today. New entries stay private."
-      : publish.checked ? "Your team will see it. One shared entry per day."
-      : "Only you will see this entry.";
-    hint.classList.toggle("hint-public", publish.checked && !publishedToday);
-  };
-  publish.addEventListener("change", updateHint);
-  updateHint();
-
-  const save = h("button", {
-    onclick: async () => {
-      const body = text.value.trim();
-      if (!body) return text.focus();
-      const isPublic = publish.checked && !publishedToday;
-      if (isPublic && !confirm("Share this entry with your team? It's your only shared entry today.")) return;
-      save.disabled = true;
-      try {
-        await q(sb.from("recaps").insert({ day: today, body, is_public: isPublic }));
-        renderJournal();
-      } catch (err) { save.disabled = false; alert(errorText(err)); }
-    },
-  }, isPublicLabel(publish));
-  publish.addEventListener("change", () => (save.textContent = isPublicLabel(publish)));
-
+  const entries = (await q(sb.from("recaps").select("id, day, body, is_public, created_at")
+    .eq("user_id", state.me.id).order("day", { ascending: false }).order("created_at", { ascending: false })))
+    .filter(e => e.body && e.body.trim());
   mount(el("view-journal"),
-    pageHead("Journal"),
+    pageHead("Progress"),
     firstVisitTip("journal"),
-    dayTicket(today, entries.filter(e => e.day === today)),
-    h("section", { class: "composer" },
-      h("div", { class: "composer-head" }, h("span", { class: "eyebrow" }, "Tonight's lines")),
-      text,
-      h("div", { class: "composer-foot" },
-        h("label", { class: "switch" }, publish, h("span", { class: "slider" }), h("span", {}, "Share with team")),
-        save),
-      hint),
+    statTiles(),
+    feelLine(),
+    analyticsTabs(),
     timeline(entries));
 }
 
-const isPublicLabel = publish => (publish.checked && !publish.disabled ? "Share" : "Save");
+// Expectation vs reality: how often it was easier than you thought
+function feelLine() {
+  const felt = state.attempts.filter(a => a.feel);
+  if (felt.length < 3) return null;
+  const easier = felt.filter(a => a.feel === "easier").length;
+  return h("p", { class: "feel-line" }, h("b", {}, `${easier} of ${felt.length}`), ` cards were easier than you thought.`);
+}
 
 // Hand number = rank of the day among the days you played
 function ticketNumber(day) {
@@ -63,7 +35,8 @@ function ticketLine(a) {
     h("button", { class: "ticket-what", onclick: () => showCard(a), title: "See the card" },
       h("span", { class: "ticket-kind" }, kind),
       h("b", {}, a.title),
-      a.prediction != null && Game.isDone(a) ? h("span", { class: "ticket-guess" }, `guessed ${a.prediction}%`) : null),
+      a.prediction != null && Game.isDone(a) ? h("span", { class: "ticket-guess" }, `guessed ${a.prediction}%`) : null,
+      a.feel ? h("span", { class: "ticket-guess" }, FEEL_LABEL[a.feel]) : null),
     h("div", { class: "ticket-res" }, stampEl(a, "md"), h("span", { class: "ticket-pts" }, fmtPts(state.R.deltas[a.id] || 0))));
 }
 
@@ -101,9 +74,16 @@ function showCard(a) {
 // Every past day with a journal entry or a card played, newest first, as hands
 function timeline(entries) {
   const days = [...new Set([...entries.map(e => e.day), ...state.attempts.filter(a => a.result).map(a => a.day)])]
-    .filter(d => d !== Game.today()).sort().reverse();
-  if (!days.length) return h("p", { class: "muted center empty-state" }, "Your past days will show up here, one hand per day.");
-  return h("section", { class: "timeline tickets" },
-    h("h3", {}, "Past days"),
-    days.map(day => dayTicket(day, entries.filter(e => e.day === day))));
+    .sort().reverse();
+  if (!days.length) return h("p", { class: "muted center empty-state" }, "Your days will show up here, one hand per day.");
+  const list = h("div", {});
+  let shown = 0;
+  const more = h("button", { class: "secondary wide-btn", onclick: () => showMore() }, "Show older days");
+  const showMore = () => {
+    days.slice(shown, shown + 10).forEach(day => list.append(dayTicket(day, entries.filter(e => e.day === day))));
+    shown += 10;
+    if (shown >= days.length) more.remove();
+  };
+  showMore();
+  return h("section", { class: "timeline tickets" }, h("h3", {}, "Your days"), list, days.length > 10 ? more : null);
 }
