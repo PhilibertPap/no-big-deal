@@ -9,9 +9,40 @@ async function renderJournal() {
     firstVisitTip("journal"),
     statTiles(),
     feelLine(),
+    nervesCurve(),
     analyticsTabs(),
     readsList(),
     timeline(entries));
+}
+
+// Nerves before the card (1-5), asked now and then: the line should go down over the weeks
+function nervesCurve() {
+  const pts = state.attempts.filter(a => a.nerves != null).sort(Game.byTime);
+  if (pts.length < 2) return null;
+  const W = 320, H = 110, P = 14;
+  const x = i => P + (i * (W - 2 * P)) / (pts.length - 1);
+  const y = v => H - P - ((v - 1) * (H - 2 * P)) / 4;
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.setAttribute("class", "nerves-chart");
+  svg.setAttribute("role", "img");
+  svg.setAttribute("aria-label", `Nerves before the card, from ${pts[0].nerves} to ${pts[pts.length - 1].nerves} out of 5`);
+  const line = document.createElementNS(ns, "polyline");
+  line.setAttribute("points", pts.map((a, i) => `${x(i)},${y(a.nerves)}`).join(" "));
+  line.setAttribute("class", "nerves-line");
+  svg.append(line);
+  pts.forEach((a, i) => {
+    const c = document.createElementNS(ns, "circle");
+    c.setAttribute("cx", x(i)); c.setAttribute("cy", y(a.nerves)); c.setAttribute("r", 4);
+    c.setAttribute("class", "nerves-dot");
+    svg.append(c);
+  });
+  const first = pts[0].nerves, last = pts[pts.length - 1].nerves;
+  return h("section", { class: "nerves-card" },
+    h("h3", {}, "Nerves before the card"),
+    svg,
+    h("p", { class: "muted small center" }, last < first ? `From ${first}/5 to ${last}/5. It gets easier.` : `${pts.length} check-ins · now ${last}/5`));
 }
 
 // Expectation vs reality: how often it was easier than you thought

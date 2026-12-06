@@ -59,9 +59,9 @@ function cardEl(front, faceUp, backLabel = null, alt = false) {
       front || h("div", { class: "card-face card-front" })));
 }
 
-async function createAttempt(card, mode, duo = false, role = "main") {
+async function createAttempt(card, mode, duo = false, role = "main", extra = {}) {
   const row = await q(sb.from("attempts").insert({
-    day: Game.today(), challenge_id: card.id, title: card.title, difficulty: card.difficulty, mode, duo, role,
+    day: Game.today(), challenge_id: card.id, title: card.title, difficulty: card.difficulty, mode, duo, role, ...extra,
   }).select().single());
   state.attempts.push(row);
   return row;
@@ -148,6 +148,7 @@ const TALK_LABELS = { accepted: "Kept it going", rejected: "It died out" };
 // always on chapter tests. Enough to see the gap without turning it into a chore.
 function asksGuess(attempt) {
   if (attempt.prediction != null) return true;
+  if (attempt.nerves != null) return false;   // never both on the same card
   const G = state.data.guess || {};
   if (state.attempts.filter(a => a.result).length < (G.always_first ?? 5)) return true;
   if (cardFor(attempt).checkpoint) return true;

@@ -937,3 +937,36 @@ button.hud-pill:hover { filter: none; opacity: 0.85; }
 .joker-fly { width: 54px; height: 76px; font-size: 1.6rem; margin: 0.4rem auto 0.6rem; display: flex; animation: joker-in 0.9s cubic-bezier(0.2, 0.8, 0.25, 1) both; }
 @keyframes joker-in { 0% { opacity: 0; translate: 0 -40px; rotate: -30deg; } 60% { opacity: 1; translate: 0 6px; rotate: 6deg; } 100% { translate: 0 0; rotate: -6deg; } }
 @media (prefers-reduced-motion: reduce) { .joker-fly, .joker-modal .week-dots i.joker { animation: none; } }
+
+/* plan: when and where (story card) */
+.plan-box { max-width: 380px; margin: 0.5rem auto 0.8rem; background: var(--surface); border-radius: var(--r-lg); padding: 0.6rem 0.8rem; }
+.plan-q { margin: 0; font-weight: 700; font-size: 0.9rem; }
+.plan-row { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.45rem; }
+.plan-row .chip { padding: 0.3rem 0.65rem; font-size: 0.8rem; background: var(--surface-2); }
+.plan-row .chip.active { background: var(--accent); color: var(--on-accent); }
+.plan-done { margin: 0; font-size: 0.9rem; text-align: center; }
+/* nerves before flipping */
+.nerves-box { max-width: 380px; margin: 0.6rem auto 0; text-align: center; }
+.nerves-q { margin: 0 0 0.45rem; font-weight: 700; }
+.nerves-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.35rem; }
+.nerve { display: flex; flex-direction: column; align-items: center; gap: 0.1rem; padding: 0.45rem 0.2rem; background: var(--surface); color: var(--fg); border: 1.5px solid transparent; border-radius: var(--r); font-weight: 400; }
+.nerve b { font-family: var(--display); font-weight: var(--display-weight); font-size: 1.1rem; }
+.nerve span { font-size: 0.7rem; color: var(--muted); }
+.nerve.on { border-color: var(--accent); }
+.nerves-card { margin: 1rem 0; }
+.nerves-chart { width: 100%; height: auto; background: var(--surface); border-radius: var(--r-lg); }
+.nerves-line { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; }
+.nerves-dot { fill: var(--accent); }
+/* duels */
+.duel-bar { display: flex; align-items: center; gap: 0.7rem; margin: 0 0 0.8rem; }
+.post.duel { border: 1.5px dashed var(--line); }
+.duel-verb { color: var(--muted); font-weight: 400; }
+.duel-title { font-weight: 700; margin: 0.5rem 0; }
+.duel-players { display: flex; flex-direction: column; gap: 0.4rem; margin: 0.4rem 0; }
+.duel-player { display: flex; align-items: center; gap: 0.5rem; }
+.duel-player .avatar-sm { width: 28px; height: 28px; font-size: 0.8rem; }
+.duel-accept { margin: 0.3rem 0; }
+.duel-modal .place-grid { margin: 0.8rem 0; }
+.duel-modal > button:not(.link-btn) { width: 100%; }
+.duel-tag { max-width: 380px; margin: 0 auto 0.5rem; text-align: center; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.05em; color: var(--accent); }
+.hand-fan .mini-card.duel::before { content: ""; position: absolute; inset: 3px; border: 2px dashed var(--accent); border-radius: 8px; pointer-events: none; }

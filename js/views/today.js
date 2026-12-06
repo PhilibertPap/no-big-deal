@@ -72,12 +72,36 @@ const miniPlayed = (a, label) => h("div", { class: "mini-played", title: `${labe
   h("span", { class: "muted small" }, label));
 
 // Today's cards, face down, fanned out: tap the warm-up (first) or today's card
+// ---- nerves 1-5 before flipping today's card, about one story day in five (never with the % guess)
+const nervesKey = day => `nerves:${state.me.id}:${day}`;
+function nervesDay(now) {
+  const days = Game.validatedDays(state.attempts);
+  if (days.has(now) || days.size < 3) return false;
+  return days.size % 5 === 3;
+}
+const NERVES = ["Calm", "A bit", "Nervous", "Very", "Terrified"];
+function nervesBox(now) {
+  let v = null;
+  try { v = Number(localStorage.getItem(nervesKey(now))) || null; } catch (_) {}
+  const box = h("section", { class: "nerves-box" });
+  const draw = () => mount(box,
+    h("p", { class: "nerves-q" }, "Before you flip it: how nervous are you?"),
+    h("div", { class: "nerves-row", role: "group", "aria-label": "Nerves from 1 to 5" }, NERVES.map((label, i) =>
+      h("button", { class: `nerve${v === i + 1 ? " on" : ""}`, "aria-pressed": String(v === i + 1),
+        onclick: () => { v = i + 1; try { localStorage.setItem(nervesKey(now), String(v)); } catch (_) {} draw(); } },
+        h("b", {}, String(i + 1)), h("span", {}, label)))));
+  draw();
+  return box;
+}
+
 function handFan(now, S, withWarmup, triedToday) {
   const drawMain = async () => {
     if (withWarmup) skipWarmup(now);
     const card = S.finished ? season2Card() : S.card;
     if (!card) return;
-    dealSoon((await createAttempt(card, "story")).id);
+    let nerves = null;
+    try { nerves = Number(localStorage.getItem(nervesKey(now))) || null; } catch (_) {}
+    dealSoon((await createAttempt(card, "story", false, "main", nerves ? { nerves } : {})).id);
     renderToday();
   };
   const drawWarm = async () => {
@@ -93,6 +117,7 @@ function handFan(now, S, withWarmup, triedToday) {
   };
   const mainLabel = triedToday ? "Try again" : S.testing ? "Chapter test" : "Today's card";
   return [
+    !withWarmup && !triedToday && nervesDay(now) ? nervesBox(now) : null,
     // With a warm-up: the warm-up is the big card in front, today's card waits behind (not clickable yet)
     h("div", { class: `story-fan${withWarmup ? "" : " single"}` },
       withWarmup ? h("div", { class: "fan-card fan-waiting", "aria-hidden": "true" },
@@ -139,6 +164,35 @@ function feelBox(a) {
             e.currentTarget.disabled = false;
           } }, "Save")),
         msg));
+  };
+  draw();
+  return box;
+}
+
+// ---- "when and where?" once today's card is face up (implementation intentions: a plan makes you go)
+const PLAN_WHEN = ["Now", "Lunch", "After class", "After work", "Tonight"];
+const PLAN_WHERE = ["cafe", "street", "class", "shop", "transport", "library", "gym", "party", "home"];
+const planSkipKey = id => `planskip:${state.me.id}:${id}`;
+function planBox(a) {
+  const box = h("section", { class: "plan-box" });
+  let when = null, where = null;
+  const save = async () => {
+    try { a = await updateAttempt(a, { plan: `${when} · ${PLACE_LABEL[where]}` }); } catch (err) { alert(errorText(err)); }
+    draw();
+  };
+  const chip = (label, on, fn) => h("button", { class: `chip${on ? " active" : ""}`, "aria-pressed": String(on), onclick: fn }, label);
+  const draw = () => {
+    if (a.plan) return mount(box, h("p", { class: "plan-done" }, h("span", { class: "muted" }, "Plan: "), h("b", {}, a.plan), " ",
+      h("button", { class: "link-btn", onclick: async () => { a = await updateAttempt(a, { plan: null }).catch(() => a); when = where = null; draw(); } }, "change")));
+    let skipped = false;
+    try { skipped = !!localStorage.getItem(planSkipKey(a.id)); } catch (_) {}
+    if (skipped) return mount(box, h("p", { class: "plan-done" }, h("button", { class: "link-btn", onclick: () => { try { localStorage.removeItem(planSkipKey(a.id)); } catch (_) {} draw(); } }, "Plan when and where")));
+    mount(box,
+      h("div", { class: "row between" },
+        h("p", { class: "plan-q" }, "When and where will you do it?"),
+        h("button", { class: "link-btn small", onclick: () => { try { localStorage.setItem(planSkipKey(a.id), "1"); } catch (_) {} draw(); } }, "Skip")),
+      h("div", { class: "chips plan-row" }, PLAN_WHEN.map(w => chip(w, when === w, () => { when = w; where ? save() : draw(); }))),
+      h("div", { class: "chips plan-row" }, PLAN_WHERE.map(p => chip(PLACE_LABEL[p], where === p, () => { where = p; when ? save() : draw(); }))));
   };
   draw();
   return box;
@@ -202,6 +256,7 @@ async function renderToday() {
       h("div", { class: "row between slot-row" },
         slotLabel(isTest ? "CHAPTER TEST · DO IT AND YOU SKIP AHEAD" : "TODAY'S CARD"),
         warmPlayed ? miniPlayed(warmPlayed, "Warm-up") : null),
+      planBox(pending),
       faceUpCard(pending, renderToday, extra)];
   } else if (S.card || S.finished) {
     main = [warmPlayed ? h("div", { class: "row center" }, miniPlayed(warmPlayed, "Warm-up done")) : null, handFan(now, S, canWarm, triedToday)];

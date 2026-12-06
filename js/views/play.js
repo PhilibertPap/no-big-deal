@@ -25,7 +25,9 @@ function reveal(id) {
 
 const savePlaces = () => { try { localStorage.setItem("playPlaces", JSON.stringify(playOpts.places)); } catch (_) {} };
 const handSize = () => state.data.draw?.hand_size || 3;
-const hand = () => state.attempts.filter(a => a.day === Game.today() && Game.isSit(a) && !a.result).sort(Game.byTime);
+// Today's side quests not played yet, plus a duel taken yesterday
+const hand = () => state.attempts.filter(a => Game.isSit(a) && !a.result &&
+  (a.day === Game.today() || (a.duel_id && a.day >= Game.addDays(Game.today(), -1)))).sort(Game.byTime);
 
 // One card for the ticked place with the fewest cards in hand (ties at random), never a card already drawn today
 async function drawOne(stretch = false) {
@@ -103,11 +105,11 @@ function handView(cards) {
     const rot = fan[i] ?? 0;
     const left = n === 1 ? 36 : n === 2 ? [19, 53][i] : [6, 36, 66][i];
     const style = `left:${left}%; top:${on ? 0 : Math.abs(rot) * 2 + 10}px; transform: rotate(${rot}deg)`;
-    return h("button", { class: `mini-card${up ? ` suit-${d}` : " back"}${on ? " on" : ""}`, style, role: "listitem", "data-id": a.id,
+    return h("button", { class: `mini-card${up ? ` suit-${d}` : " back"}${on ? " on" : ""}${a.duel_id ? " duel" : ""}`, style, role: "listitem", "data-id": a.id,
       onclick: () => { openId = a.id; renderPlay(); }, "aria-label": up ? `${c.title}, level ${d}` : `Card face down, ${PLACE_LABEL[c.place] || "side quest"}` },
       up ? [h("i", { class: "mini-band" }), h("span", { class: "mini-corner" }, h("b", {}, String(d)), h("span", {}, SUITS[d].symbol)),
             h("span", { class: "mini-title" }, c.title)] : h("span", { class: "mini-corner" }, "?"),
-      h("span", { class: "mini-place" }, c.place ? PLACE_LABEL[c.place] : ""));
+      h("span", { class: "mini-place" }, a.duel_id ? "Duel" : c.place ? PLACE_LABEL[c.place] : ""));
   };
   const afterPlay = async () => {
     openId = null;
@@ -125,6 +127,7 @@ function handView(cards) {
     : faceDownCard("Tap to flip", async () => { reveal(open.id); return cardFor(open); }, renderPlay);
   return [
     h("div", { class: "hand hand-fan", role: "list", "aria-label": "Your hand" }, cards.map(mini)),
+    open.duel_id ? h("p", { class: "duel-tag" }, "DUEL · a teammate plays the same card. Compare on the wall.") : null,
     big,
     where,
   ];

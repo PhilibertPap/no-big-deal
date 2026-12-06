@@ -10,15 +10,133 @@ async function feedPosts(emptyText) {
     .eq("is_public", true)
     .order("day", { ascending: false }).order("created_at", { ascending: false }).limit(50));
 
-  if (!entries.length) return h("p", { class: "muted center empty-state" }, emptyText);
+  const team = state.me.is_admin ? null : await myTeamId().catch(() => null);
+  const duels = team ? await loadDuels() : [];
+  const bar = team ? duelBar(duels) : null;
+  if (!entries.length && !duels.length) return h("div", { class: "feed" }, bar, h("p", { class: "muted center empty-state" }, emptyText));
 
   const userIds = [...new Set(entries.map(e => e.user_id))];
   const days = [...new Set(entries.map(e => e.day))];
-  const attempts = await q(sb.from("attempts").select("user_id, day, challenge_id, title, difficulty, result, mode, role, feel, shared, created_at")
-    .in("user_id", userIds).in("day", days).not("result", "is", null));
+  const attempts = entries.length ? await q(sb.from("attempts").select("user_id, day, challenge_id, title, difficulty, result, mode, role, feel, shared, created_at")
+    .in("user_id", userIds).in("day", days).not("result", "is", null)) : [];
+  const duelAtts = duels.length ? await q(sb.from("attempts").select("id, user_id, duel_id, result, difficulty, challenge_id, mode")
+    .in("duel_id", duels.map(d => d.id))) : [];
 
-  return h("div", { class: "feed" },
-    entries.map(e => post(e, attempts.filter(a => a.user_id === e.user_id && a.day === e.day))));
+  const items = [
+    ...entries.map(e => ({ at: e.created_at, make: () => post(e, attempts.filter(a => a.user_id === e.user_id && a.day === e.day)) })),
+    ...duels.map(d => ({ at: d.created_at, make: () => duelItem(d, duelAtts) })),
+  ].sort((a, b) => b.at.localeCompare(a.at));
+  return h("div", { class: "feed" }, bar, items.map(i => i.make()));
+}
+
+// ---- duels: a side quest put on the wall; the first teammate who takes it within 24 h gets the same card
+const DUEL_HOURS = 24;
+const loadDuels = () => q(sb.from("duels")
+  .select("id, team_id, from_user, challenge_id, place, title, difficulty, accepted_by, accepted_at, created_at, challenger:profiles!duels_from_user_fkey(username), taker:profiles!duels_accepted_by_fkey(username), replies(id, body, created_at, author:profiles!replies_user_id_fkey(username))")
+  .gte("created_at", new Date(Date.now() - 7 * 864e5).toISOString())
+  .order("created_at", { ascending: false }));
+const duelLeft = d => DUEL_HOURS - (Date.now() - new Date(d.created_at)) / 36e5;
+const duelOpen = d => !d.accepted_by && duelLeft(d) > 0;
+
+function duelBar(duels) {
+  const mineOpen = duels.some(d => d.from_user === state.me.id && duelOpen(d));
+  return h("div", { class: "duel-bar" },
+    h("button", { class: "secondary small", disabled: mineOpen, onclick: duelSheet }, "Challenge the team"),
+    h("span", { class: "muted small" }, mineOpen ? "Your duel is open." : "Same card for two, chat in the comments."));
+}
+
+function duelCard(d) {
+  const lvl = d.difficulty;
+  return h("div", { class: `post-card suit-${lvl}`, title: d.title },
+    h("i", { class: "mini-band" }),
+    h("span", { class: "post-card-corner" }, `${lvl} ${SUITS[lvl].symbol}`),
+    h("span", { class: "post-card-title" }, d.title),
+    h("span", { class: "post-card-more" }, "DUEL"));
+}
+
+function duelPlayers(d, atts) {
+  const players = [[d.from_user, d.challenger.username]];
+  if (d.accepted_by) players.push([d.accepted_by, d.taker ? d.taker.username : "?"]);
+  return h("div", { class: "duel-players" }, players.map(([uid, name]) => {
+    const a = atts.find(x => x.duel_id === d.id && x.user_id === uid);
+    return h("div", { class: "duel-player" }, avatar(name, uid === state.me.id), nameEl(name),
+      a && a.result ? stampEl(a, "sm") : h("span", { class: "muted small" }, "to play"));
+  }));
+}
+
+function duelItem(d, atts) {
+  const mine = d.from_user === state.me.id;
+  const left = duelLeft(d);
+  const where = PLACE_LABEL[d.place] || "Side quest";
+  const replies = [...(d.replies || [])].sort((a, b) => a.created_at.localeCompare(b.created_at));
+  const last = replies[replies.length - 1];
+  const accept = async e => {
+    e.currentTarget.disabled = true;
+    try {
+      await q(sb.rpc("accept_duel", { d: d.id }));
+      const card = state.cards.find(c => c.id === d.challenge_id) || { id: d.challenge_id, title: d.title, difficulty: d.difficulty };
+      const a = await createAttempt(card, "situation", false, "main", { duel_id: d.id });
+      openId = a.id;
+      location.hash = "#play";
+    } catch (err) { alert(errorText(err)); rerender(); }
+  };
+  const cancel = async () => {
+    if (!confirm("Cancel this duel?")) return;
+    try {
+      const own = state.attempts.find(a => a.duel_id === d.id && !a.result);
+      if (own) await deleteAttempt(own);
+      await q(sb.from("duels").delete().eq("id", d.id));
+      rerender();
+    } catch (err) { alert(errorText(err)); }
+  };
+  const status = d.accepted_by ? duelPlayers(d, atts)
+    : left <= 0 ? h("p", { class: "muted small" }, "Nobody took it.")
+    : mine ? h("p", { class: "muted small" }, `Waiting for a teammate · ${Math.ceil(left)} h left · `, h("button", { class: "link-btn", onclick: cancel }, "Cancel"))
+    : h("button", { class: "duel-accept", onclick: accept }, "Take the duel");
+  const open = () => openThread({ key: "duel_id", id: d.id, who: d.challenger.username, mine, sub: `Duel · ${where}`,
+    origin: () => [duelCard(d), h("p", { class: "duel-title" }, d.title), duelPlayers(d, atts)] });
+  return h("article", { class: "post duel" },
+    h("header", { class: "post-head" },
+      avatar(d.challenger.username, mine),
+      h("div", { class: "post-who" },
+        h("span", {}, nameEl(d.challenger.username), d.accepted_by ? [h("span", { class: "duel-verb" }, " vs "), nameEl(d.taker ? d.taker.username : "?")] : h("span", { class: "duel-verb" }, " challenges the team")),
+        h("span", { class: "post-sub" }, `Duel · ${where}`, h("span", { class: "faint" }, ` · ${fmtAgo(d.created_at)}`)))),
+    duelCard(d),
+    h("p", { class: "duel-title" }, d.title),
+    status,
+    h("div", { class: "post-actions" }, h("button", { class: "pill", onclick: open, "aria-label": "Open the comments" },
+      "💬", h("span", { class: "num" }, replies.length ? String(replies.length) : "Comment"))),
+    last ? h("button", { class: "reply-peek", onclick: open },
+      h("span", { class: "peek-line" }, nameEl(last.author.username), h("span", {}, ` ${last.body}`))) : null);
+}
+
+// Launch a duel: pick a place, a side quest is drawn, it goes on the wall and into your hand
+function duelSheet() {
+  let place = null;
+  const tiles = h("div", { class: "place-grid" });
+  const go = h("button", { disabled: true, onclick: async () => {
+    go.disabled = true;
+    try {
+      const card = Game.drawSituation(state.cards, state.attempts, state.R, state.data, { places: [place], duo: false, crush: false });
+      if (!card) { alert("No card for that place right now."); go.disabled = false; return; }
+      const team = await myTeamId();
+      const duel = await q(sb.from("duels").insert({ team_id: team, challenge_id: card.id, place, title: card.title, difficulty: card.difficulty }).select().single());
+      await createAttempt(card, "situation", false, "main", { duel_id: duel.id });
+      close();
+      rerender();
+    } catch (err) { alert(errorText(err)); go.disabled = false; }
+  } }, "Draw a card and challenge");
+  const drawTiles = () => mount(tiles, PICKABLE.map(p => h("button", { class: `place-tile${place === p ? " on" : ""}`, "aria-pressed": String(place === p),
+    onclick: () => { place = p; go.disabled = false; drawTiles(); } }, PLACE_LABEL[p])));
+  drawTiles();
+  const close = () => overlay.remove();
+  const overlay = h("div", { class: "overlay", onclick: e => { if (e.target === overlay) close(); } },
+    h("div", { class: "modal duel-modal", role: "dialog", "aria-modal": "true", "aria-label": "Challenge the team" },
+      h("p", { class: "modal-title" }, "Challenge the team"),
+      h("p", { class: "muted small" }, `Pick a place. A side quest is drawn and goes on the wall: the first teammate who takes it within ${DUEL_HOURS} h gets the same card. Then you compare in the comments.`),
+      tiles, go,
+      h("button", { class: "link-btn", onclick: close }, "Cancel")));
+  document.body.append(overlay);
 }
 
 // Admin: every team, then every shared entry (moderation)
@@ -136,6 +254,13 @@ function post(e, dayAttempts) {
 
 // Replies as a full-page conversation (like a chat app). Back button / phone back closes it.
 function openChat(e, dayAttempts) {
+  openThread({ key: "recap_id", id: e.id, who: e.author.username, mine: e.user_id === state.me.id, sub: postSub(e, dayAttempts),
+    origin: () => [postCard(dayAttempts), nameEl(e.author.username), autoLines(e, dayAttempts),
+      e.body ? h("p", { class: "pre" }, e.body) : null, h("span", { class: "bubble-foot" }, postSub(e, dayAttempts))] });
+}
+
+// cfg: { key: "recap_id" | "duel_id", id, who (name in the header), mine, sub, origin: () => what the thread is about }
+function openThread(cfg) {
   const admin = state.me.is_admin;
   let changed = false;
   const list = h("div", { class: "chat-list" });
@@ -147,7 +272,7 @@ function openChat(e, dayAttempts) {
     const body = input.value.trim();
     if (!body) return input.focus();
     input.value = ""; grow();
-    try { await q(sb.from("replies").insert({ recap_id: e.id, body })); changed = true; await load(); }
+    try { await q(sb.from("replies").insert({ [cfg.key]: cfg.id, body })); changed = true; await load(); }
     catch (err) { input.value = body; alert(errorText(err)); }
   };
   input.addEventListener("keydown", ev => { if (ev.key === "Enter" && !ev.shiftKey && matchMedia("(pointer: fine)").matches) { ev.preventDefault(); send(); } });
@@ -166,23 +291,18 @@ function openChat(e, dayAttempts) {
   };
   const load = async () => {
     const replies = await q(sb.from("replies").select("id, body, created_at, author:profiles!replies_user_id_fkey(username)")
-      .eq("recap_id", e.id).order("created_at"));
+      .eq(cfg.key, cfg.id).order("created_at"));
     mount(list,
-      h("div", { class: "chat-origin" },
-        postCard(dayAttempts),
-        nameEl(e.author.username),
-        autoLines(e, dayAttempts),
-        e.body ? h("p", { class: "pre" }, e.body) : null,
-        h("span", { class: "bubble-foot" }, postSub(e, dayAttempts))),
+      h("div", { class: "chat-origin" }, cfg.origin()),
       replies.length ? replies.map(bubble) : h("p", { class: "chat-empty" }, "No reply yet. Say something nice."));
     list.scrollTop = list.scrollHeight;
   };
 
-  const root = h("div", { class: "chat", role: "dialog", "aria-modal": "true", "aria-label": `Replies to ${e.author.username}` },
+  const root = h("div", { class: "chat", role: "dialog", "aria-modal": "true", "aria-label": `Replies to ${cfg.who}` },
     h("header", { class: "chat-head" },
       h("button", { class: "icon-btn chat-back", "aria-label": "Back", onclick: () => history.back() }, icon("back")),
-      avatar(e.author.username, e.user_id === state.me.id),
-      h("div", {}, nameEl(e.author.username), h("span", { class: "post-sub" }, postSub(e, dayAttempts)))),
+      avatar(cfg.who, cfg.mine),
+      h("div", {}, nameEl(cfg.who), h("span", { class: "post-sub" }, cfg.sub))),
     list,
     h("form", { class: "chat-bar", onsubmit: ev => { ev.preventDefault(); send(); } },
       input, h("button", { class: "chat-send", "aria-label": "Send" }, icon("send"))));
@@ -193,7 +313,7 @@ function openChat(e, dayAttempts) {
     document.body.classList.remove("chat-open");
     if (changed) rerender();
   };
-  history.pushState({ chat: e.id }, "");
+  history.pushState({ chat: `${cfg.key}:${cfg.id}` }, "");
   window.addEventListener("popstate", close);
   document.body.append(root);
   document.body.classList.add("chat-open");
