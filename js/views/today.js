@@ -218,6 +218,8 @@ async function renderToday() {
   const last = doneStory[doneStory.length - 1];
   if (last) { slamOnce(`stamp:${last.id}`, v.querySelector(".collected-stamp .stamp")); slamOnce(`slot:${last.id}`, v.querySelector(".ch-slot.today .stamp")); }
   if (warmPlayed) slamOnce(`stamp:${warmPlayed.id}`, v.querySelector(".mini-played .stamp"));
+  // A short read now and then, after the day's celebration if there is one
+  setTimeout(() => { if (el("view-today").isConnected && document.body.dataset.tab === "today") maybeRead(S); }, 1600);
   if (last && Game.isDone(last) && last.day === now) {
     setTimeout(() => celebrateOnce(last), reduceMotion() ? 0 : 900);
     if (!postedDay.has(now)) { postedDay.add(now); ensureDayPost(now).catch(() => {}); }   // the day's post on the team wall

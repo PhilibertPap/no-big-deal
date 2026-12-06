@@ -909,3 +909,24 @@ button.hud-pill:hover { filter: none; opacity: 0.85; }
 .feel-line { text-align: center; color: var(--muted); margin: 0.6rem 0 1rem; }
 .feel-line b { color: var(--fg); font-family: var(--display); font-weight: var(--display-weight); }
 .wide-btn { display: block; margin: 0.5rem auto 1rem; }
+
+/* short reads: a sheet over 3/4 of the screen */
+.sheet-wrap { position: fixed; inset: 0; z-index: 70; background: var(--scrim); display: flex; align-items: flex-end; justify-content: center; animation: fade 0.2s ease-out; }
+.sheet-wrap.closing { opacity: 0; transition: opacity 0.2s; }
+@keyframes fade { from { opacity: 0; } }
+.sheet { position: relative; width: 100%; max-width: 560px; height: 75vh; background: var(--paper); color: var(--paper-ink); border-radius: 20px 20px 0 0;
+  border-top: 8px solid var(--sec-story); display: flex; flex-direction: column; animation: rise 0.28s cubic-bezier(0.2, 0.8, 0.25, 1); transition: transform 0.15s; }
+@keyframes rise { from { transform: translateY(100%); } }
+.sheet-grip { width: 42px; height: 5px; border-radius: 3px; background: var(--paper-line); margin: 0.6rem auto 0; flex: none; }
+.sheet-x { position: absolute; top: 0.6rem; right: 0.7rem; width: 40px; height: 40px; padding: 0; border-radius: 50%; background: transparent; color: var(--paper-muted); font-size: 1.6rem; font-weight: 400; line-height: 1; }
+.sheet-x:hover { filter: none; background: var(--paper-line); }
+.sheet-body { overflow-y: auto; padding: 1rem 1.6rem 2.5rem; }
+.sheet-kicker { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--paper-muted); margin: 0.6rem 0 0.3rem; }
+.sheet-body h2 { font-family: var(--display); font-weight: var(--display-weight); font-size: 1.7rem; line-height: 1.15; margin: 0 0 1rem; }
+.sheet-body p { font-size: 1.05rem; line-height: 1.6; margin: 0 0 0.9rem; }
+.sheet-source { font-size: 0.8rem !important; color: var(--paper-muted); border-top: 1px solid var(--paper-line); padding-top: 0.7rem; margin-top: 1.4rem !important; }
+@media (prefers-reduced-motion: reduce) { .sheet, .sheet-wrap { animation: none; } }
+.reads { margin: 1.4rem 0; }
+.reads-list { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.read-chip { background: var(--surface-2); color: var(--fg); border: none; border-radius: 999px; padding: 0.45rem 0.8rem; font-weight: 400; font-size: 0.88rem; }
+.read-chip:hover { filter: none; background: var(--surface-3); }

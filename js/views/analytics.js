@@ -71,7 +71,7 @@ function dayStates() {
 }
 
 function ratingAt(day) {
-  let r = 0;
+  let r = state.data.elo.offset;   // the starting rating, before any card
   for (const p of state.R.history) { if (p.day <= day) r = p.rating; else break; }
   return r;
 }

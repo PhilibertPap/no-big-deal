@@ -10,6 +10,7 @@ async function renderJournal() {
     statTiles(),
     feelLine(),
     analyticsTabs(),
+    readsList(),
     timeline(entries));
 }
 
