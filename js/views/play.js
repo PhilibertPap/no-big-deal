@@ -155,10 +155,22 @@ function shareBar() {
   return bar;
 }
 
+// Your duels taken by a teammate: the card joins your hand (once)
+async function syncMyDuels() {
+  if (!(await myTeamId().catch(() => null))) return;
+  const since = new Date(Date.now() - 2 * 864e5).toISOString();
+  const taken = await q(sb.from("duels").select("id, challenge_id, title, difficulty, accepted_by, from_user, created_at")
+    .eq("from_user", state.me.id).gte("created_at", since)).catch(() => []);
+  for (const d of taken.filter(d => d.accepted_by && !state.attempts.some(a => a.duel_id === d.id))) {
+    const card = state.cards.find(c => c.id === d.challenge_id) || { id: d.challenge_id, title: d.title, difficulty: d.difficulty };
+    await createAttempt(card, "situation", false, "main", { duel_id: d.id }).catch(() => {});
+  }
+}
+
 async function renderPlay() {
+  await syncMyDuels();
   const todays = state.attempts.filter(a => a.day === Game.today() && Game.isSit(a));
   const cards = hand();
-  await myTeamId().catch(() => null);
   mount(el("view-play"),
     pageHead("Side quests", "Extra cards, wherever you are."),
     firstVisitTip("play"),

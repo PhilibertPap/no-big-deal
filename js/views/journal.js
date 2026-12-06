@@ -82,7 +82,7 @@ function dayTicket(day, entries = []) {
       h("b", {}, fmtDay(day, { weekday: "short", day: "numeric", month: "short" })),
       h("span", {}, `HAND Nº ${String(n).padStart(3, "0")}`)),
     played.length ? played.map(ticketLine) : h("p", { class: "ticket-empty" }, day === Game.today() ? "No card played yet today." : "No card played."),
-    played.length ? h("div", { class: "ticket-total" }, h("span", {}, "Total"), h("span", {}, fmtPts(total))) : null,
+    played.length > 1 ? h("div", { class: "ticket-total" }, h("span", {}, "Total"), h("span", {}, fmtPts(total))) : null,
     entries.map(e => h("div", { class: "ticket-note" },
       h("p", { class: "pre" }, e.body),
       h("span", { class: "ticket-shared" }, e.is_public ? "Shared with the team" : "Private", " · ",

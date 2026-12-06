@@ -42,10 +42,13 @@ function duelBar(duels) {
   const mineOpen = duels.some(d => d.from_user === state.me.id && duelOpen(d));
   return h("div", { class: "duel-bar" },
     h("button", { class: "secondary small", disabled: mineOpen, onclick: duelSheet }, "Challenge the team"),
-    h("span", { class: "muted small" }, mineOpen ? "Your duel is open." : "Same card for two, chat in the comments."));
+    h("span", { class: "muted small" }, mineOpen ? "Your duel is open." : "Same card for two, face down until taken."));
 }
 
+// The duel's card stays face down until a teammate takes it (nobody sees it before, not even the challenger)
 function duelCard(d) {
+  if (!d.accepted_by) return h("div", { class: "post-card post-card-back", title: "Face down until someone takes the duel" },
+    h("span", { class: "post-card-more" }, "DUEL"), logoMark());
   const lvl = d.difficulty;
   return h("div", { class: `post-card suit-${lvl}`, title: d.title },
     h("i", { class: "mini-band" }),
@@ -94,7 +97,7 @@ function duelItem(d, atts) {
     : mine ? h("p", { class: "muted small" }, `Waiting for a teammate · ${Math.ceil(left)} h left · `, h("button", { class: "link-btn", onclick: cancel }, "Cancel"))
     : h("button", { class: "duel-accept", onclick: accept }, "Take the duel");
   const open = () => openThread({ key: "duel_id", id: d.id, who: d.challenger.username, mine, sub: `Duel · ${where}`,
-    origin: () => [duelCard(d), h("p", { class: "duel-title" }, d.title), duelPlayers(d, atts)] });
+    origin: () => [duelCard(d), h("p", { class: "duel-title" }, d.accepted_by ? d.title : `A ${where.toLowerCase()} card, face down until someone takes it.`), d.accepted_by ? duelPlayers(d, atts) : null] });
   return h("article", { class: "post duel" },
     h("header", { class: "post-head" },
       avatar(d.challenger.username, mine),
@@ -102,7 +105,7 @@ function duelItem(d, atts) {
         h("span", {}, nameEl(d.challenger.username), d.accepted_by ? [h("span", { class: "duel-verb" }, " vs "), nameEl(d.taker ? d.taker.username : "?")] : h("span", { class: "duel-verb" }, " challenges the team")),
         h("span", { class: "post-sub" }, `Duel · ${where}`, h("span", { class: "faint" }, ` · ${fmtAgo(d.created_at)}`)))),
     duelCard(d),
-    h("p", { class: "duel-title" }, d.title),
+    h("p", { class: "duel-title" }, d.accepted_by ? d.title : `A ${where.toLowerCase()} card, face down until someone takes it.`),
     status,
     h("div", { class: "post-actions" }, h("button", { class: "pill", onclick: open, "aria-label": "Open the comments" },
       "💬", h("span", { class: "num" }, replies.length ? String(replies.length) : "Comment"))),
@@ -120,8 +123,7 @@ function duelSheet() {
       const card = Game.drawSituation(state.cards, state.attempts, state.R, state.data, { places: [place], duo: false, crush: false });
       if (!card) { alert("No card for that place right now."); go.disabled = false; return; }
       const team = await myTeamId();
-      const duel = await q(sb.from("duels").insert({ team_id: team, challenge_id: card.id, place, title: card.title, difficulty: card.difficulty }).select().single());
-      await createAttempt(card, "situation", false, "main", { duel_id: duel.id });
+      await q(sb.from("duels").insert({ team_id: team, challenge_id: card.id, place, title: card.title, difficulty: card.difficulty }).select().single());
       close();
       rerender();
     } catch (err) { alert(errorText(err)); go.disabled = false; }
@@ -133,7 +135,7 @@ function duelSheet() {
   const overlay = h("div", { class: "overlay", onclick: e => { if (e.target === overlay) close(); } },
     h("div", { class: "modal duel-modal", role: "dialog", "aria-modal": "true", "aria-label": "Challenge the team" },
       h("p", { class: "modal-title" }, "Challenge the team"),
-      h("p", { class: "muted small" }, `Pick a place. A side quest is drawn and goes on the wall: the first teammate who takes it within ${DUEL_HOURS} h gets the same card. Then you compare in the comments.`),
+      h("p", { class: "muted small" }, `Pick a place. A side quest is drawn and goes on the wall face down. The first teammate who takes it within ${DUEL_HOURS} h reveals it, and you both get it in your side quests. Then compare in the comments.`),
       tiles, go,
       h("button", { class: "link-btn", onclick: close }, "Cancel")));
   document.body.append(overlay);

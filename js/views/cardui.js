@@ -179,6 +179,7 @@ function faceUpCard(attempt, after, extra = null) {
         return;
       }
       btn.parentElement.querySelectorAll("button").forEach(b => (b.disabled = true));
+      buzz(r.key === "choked" ? 8 : 18);
       const delta = await resolveAttempt(attempt, r.key);
       if (r.key === "choked") await chokeModal(delta);
       card.classList.remove("is-up");

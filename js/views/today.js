@@ -37,7 +37,8 @@ function storyHeader(S, now, started) {
   const week = doneCard?.week || S.week;
   const chTotal = S.story.filter(c => c.week === week).length;
   const left = S.remaining.filter(c => c.week === week).length;
-  const dayIn = Math.max(1, Math.min(chTotal, chTotal - left + (S.doneToday ? 0 : 1)));
+  const advanced = S.doneToday && doneCard && S.story.some(c => c.id === doneCard.id);   // a Sunday card doesn't move you along
+  const dayIn = Math.max(1, Math.min(chTotal, chTotal - left + (advanced ? 0 : 1)));
   const ch = chapterInfo(week);
   const intro = ch && h("details", { class: "chapter-intro", open: dayIn === 1 && !S.doneToday }, h("summary", {}, "About this chapter"), h("p", {}, ch.intro));
   const test = S.canTest && !started && !Game.isSunday(now)
@@ -128,7 +129,7 @@ function handFan(now, S, withWarmup, triedToday) {
         h("span", { class: "fan-back" }, logoMark(), h("b", {}, mainLabel)))),
     h("p", { class: "center fan-caption" },
       withWarmup ? [h("b", {}, "Warm-up first"), ", then today's card."] : S.testing ? "Do it and you skip to the next chapter." : "Your card for today.",
-      h("br"), h("span", { class: "muted small" }, withWarmup ? "Tap the warm-up to flip it." : "Tap the card to flip it.")),
+      Game.validatedDays(state.attempts).size < 3 ? [h("br"), h("span", { class: "muted small" }, withWarmup ? "Tap the warm-up to flip it." : "Tap the card to flip it.")] : null),
     withWarmup ? h("p", { class: "center" }, h("button", { class: "link-btn", onclick: () => { skipWarmup(now); renderToday(); } }, "Skip the warm-up")) : null,
     S.testing && !triedToday ? h("p", { class: "center" }, h("button", { class: "link-btn", onclick: () => { setTest(now, null); renderToday(); } }, "Cancel the test")) : null,
   ];
@@ -169,34 +170,29 @@ function feelBox(a) {
   return box;
 }
 
-// ---- "when and where?" once today's card is face up (implementation intentions: a plan makes you go)
+// ---- "when?" once today's card is face up (implementation intentions: a plan makes you go).
+// One tap and the question goes away; the plan shows next to "TODAY'S CARD" and a tap there changes it.
 const PLAN_WHEN = ["Now", "Lunch", "After class", "After work", "Tonight"];
-const PLAN_WHERE = ["cafe", "street", "class", "shop", "transport", "library", "gym", "party", "home"];
 const planSkipKey = id => `planskip:${state.me.id}:${id}`;
+const planSkipped = a => { try { return !!localStorage.getItem(planSkipKey(a.id)); } catch (_) { return false; } };
+let planOpen = false;   // reopened from the label
 function planBox(a) {
-  const box = h("section", { class: "plan-box" });
-  let when = null, where = null;
-  const save = async () => {
-    try { a = await updateAttempt(a, { plan: `${when} · ${PLACE_LABEL[where]}` }); } catch (err) { alert(errorText(err)); }
-    draw();
+  if ((a.plan || planSkipped(a)) && !planOpen) return null;
+  const pickWhen = async w => {
+    planOpen = false;
+    try { await updateAttempt(a, { plan: w }); } catch (err) { alert(errorText(err)); }
+    renderToday();
   };
-  const chip = (label, on, fn) => h("button", { class: `chip${on ? " active" : ""}`, "aria-pressed": String(on), onclick: fn }, label);
-  const draw = () => {
-    if (a.plan) return mount(box, h("p", { class: "plan-done" }, h("span", { class: "muted" }, "Plan: "), h("b", {}, a.plan), " ",
-      h("button", { class: "link-btn", onclick: async () => { a = await updateAttempt(a, { plan: null }).catch(() => a); when = where = null; draw(); } }, "change")));
-    let skipped = false;
-    try { skipped = !!localStorage.getItem(planSkipKey(a.id)); } catch (_) {}
-    if (skipped) return mount(box, h("p", { class: "plan-done" }, h("button", { class: "link-btn", onclick: () => { try { localStorage.removeItem(planSkipKey(a.id)); } catch (_) {} draw(); } }, "Plan when and where")));
-    mount(box,
-      h("div", { class: "row between" },
-        h("p", { class: "plan-q" }, "When and where will you do it?"),
-        h("button", { class: "link-btn small", onclick: () => { try { localStorage.setItem(planSkipKey(a.id), "1"); } catch (_) {} draw(); } }, "Skip")),
-      h("div", { class: "chips plan-row" }, PLAN_WHEN.map(w => chip(w, when === w, () => { when = w; where ? save() : draw(); }))),
-      h("div", { class: "chips plan-row" }, PLAN_WHERE.map(p => chip(PLACE_LABEL[p], where === p, () => { where = p; when ? save() : draw(); }))));
-  };
-  draw();
-  return box;
+  return h("section", { class: "plan-box" },
+    h("div", { class: "row between" },
+      h("p", { class: "plan-q" }, "When will you do it?"),
+      h("button", { class: "link-btn small", onclick: () => { planOpen = false; try { localStorage.setItem(planSkipKey(a.id), "1"); } catch (_) {} renderToday(); } }, "Skip")),
+    h("div", { class: "plan-row" }, PLAN_WHEN.map(w => h("button", { class: `chip${a.plan === w ? " active" : ""}`, onclick: () => pickWhen(w) }, w))));
 }
+// "TODAY'S CARD · TONIGHT": the plan, tappable to change it
+const planTag = a => a.plan && !planOpen
+  ? h("button", { class: "plan-tag", onclick: () => { planOpen = true; renderToday(); }, "aria-label": `Planned: ${a.plan}. Change` }, a.plan)
+  : null;
 
 // Today's card is done: the gain, the card with its stamp, guess vs result, deck count
 function collectedView(a) {
@@ -254,7 +250,7 @@ async function renderToday() {
     const isTest = S.testing && pending.challenge_id === S.card?.id;
     main = [
       h("div", { class: "row between slot-row" },
-        slotLabel(isTest ? "CHAPTER TEST · DO IT AND YOU SKIP AHEAD" : "TODAY'S CARD"),
+        h("div", { class: "row slot-plan" }, slotLabel(isTest ? "CHAPTER TEST · DO IT AND YOU SKIP AHEAD" : "TODAY'S CARD"), planTag(pending)),
         warmPlayed ? miniPlayed(warmPlayed, "Warm-up") : null),
       planBox(pending),
       faceUpCard(pending, renderToday, extra)];

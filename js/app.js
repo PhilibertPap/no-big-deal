@@ -54,7 +54,9 @@ function route() {
   closeProfile();
   renderStats(tab);
   tip.hide();
-  RENDER[tab]().catch(err => mount(el(`view-${tab}`), h("p", { class: "msg" }, errorText(err))));
+  const view = el(`view-${tab}`);
+  view.classList.remove("view-in"); void view.offsetWidth; view.classList.add("view-in");
+  RENDER[tab]().catch(err => mount(view, h("p", { class: "msg" }, errorText(err))));
 }
 
 async function render() {

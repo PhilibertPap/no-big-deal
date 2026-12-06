@@ -137,6 +137,9 @@ function slamOnce(key, e) {
 
 const tag = (isPublic, on = "Public", off = "Private") => h("span", { class: `tag${isPublic ? " tag-public" : ""}` }, isPublic ? on : off);
 
+// A short buzz on the moments that matter (Android browsers; ignored elsewhere)
+const buzz = (ms = 12) => { try { if (!reduceMotion()) navigator.vibrate?.(ms); } catch (_) {} };
+
 // ---- one popup at a time: anything that opens over the page waits until nothing else is open
 const busyUI = () => !!document.querySelector(".tour, .overlay, .sheet-wrap, .chat, .streak-panel");
 function whenFree(fn, tries = 60) {
