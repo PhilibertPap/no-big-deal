@@ -4,12 +4,12 @@ const TOUR = [
   { title: "Project Rejected",
     body: ["Every day: an easy warm-up, then today's card. Small real-life asks that get harder over the weeks.",
            "A no counts exactly like a yes. You asked: that's the win."] },
-  { target: ".card", title: "Guess, go, tell",
+  { target: ".story-fan", title: "Guess, go, tell",
     body: ["Go do it for real, then say honestly how it went. Now and then, you'll first guess the chance they say yes.",
            "Didn't go? Say so. The card stays until you do it."] },
-  { target: ".tiles", title: "Yes rate",
-    body: ["Your yes rate next to your guesses: most people guess far too low.",
-           "Come back every day to keep your streak. The other tabs explain themselves."] },
+  { target: "#stats", title: "Streak and rating",
+    body: ["Play every day to keep your streak. Your rating goes up with every card you play, yes or no.",
+           "The other tabs explain themselves."] },
 ];
 
 // ---- one-time tips, shown at the top of a tab on the first visit
@@ -18,17 +18,29 @@ const HINTS = {
   journal: { title: "Journal", text: "A few lines on how it went: before, during, after. Private unless you tick “Share with team”." },
   team: { title: "Team", text: "Up to 7 friends. You see each other's week and shared journal entries. Invite friends with a link." },
 };
+// Seen once per account: stored on the profile (profiles.seen), with this browser as a fallback
 const hintKey = page => `hint:${state.me.id}:${page}`;
+const seenLocal = k => { try { return !!localStorage.getItem(k); } catch (_) { return false; } };
+async function markSeen(page) {
+  try { localStorage.setItem(hintKey(page), "1"); } catch (_) {}
+  state.me.seen = { ...(state.me.seen || {}), [page]: true };
+  try { await q(sb.from("profiles").update({ seen: state.me.seen }).eq("id", state.me.id)); } catch (err) { console.warn("seen", err); }
+}
 function firstVisitTip(page) {
   const tip = HINTS[page];
-  try { if (!tip || localStorage.getItem(hintKey(page))) return null; } catch (_) { return null; }
+  if (!tip || (state.me.seen || {})[page] || seenLocal(hintKey(page))) return null;
   const box = h("div", { class: "hint-card", role: "note" },
     h("p", { class: "hint-title" }, tip.title),
     h("p", {}, tip.text),
-    h("button", { class: "small secondary", onclick: () => { try { localStorage.setItem(hintKey(page), "1"); } catch (_) {} box.remove(); } }, "Got it"));
+    h("button", { class: "small secondary", onclick: () => { box.remove(); markSeen(page); } }, "Got it"));
   return box;
 }
-function resetHints() { Object.keys(HINTS).forEach(p => { try { localStorage.removeItem(hintKey(p)); } catch (_) {} }); }
+function resetHints() {
+  Object.keys(HINTS).forEach(p => { try { localStorage.removeItem(hintKey(p)); } catch (_) {} });
+  state.me.seen = {};
+  q(sb.from("profiles").update({ seen: {} }).eq("id", state.me.id)).catch(() => {});
+}
+const introDone = () => state.me.onboarded || seenLocal(`intro:${state.me.id}`);
 
 function startTutorial() {
   if (location.hash && location.hash !== "#today") { location.hash = "#today"; }
@@ -44,9 +56,10 @@ function startTutorial() {
     document.body.classList.remove("touring");
     window.removeEventListener("resize", place);
     document.removeEventListener("keydown", onKey);
+    try { localStorage.setItem(`intro:${state.me.id}`, "1"); } catch (_) {}
     if (!state.me.onboarded) {
       state.me.onboarded = true;
-      try { await q(sb.from("profiles").update({ onboarded: true }).eq("id", state.me.id)); } catch (_) {}
+      try { await q(sb.from("profiles").update({ onboarded: true }).eq("id", state.me.id)); } catch (err) { console.warn("onboarded", err); }
     }
   };
   const onKey = e => {

@@ -168,7 +168,15 @@ function faceUpCard(attempt, after, extra = null) {
     disabled: r.guess && attempt.prediction == null && asksGuess(attempt),
     "data-guess": r.guess ? "1" : null,
     onclick: async e => {
-      e.currentTarget.parentElement.querySelectorAll("button").forEach(b => (b.disabled = true));
+      const btn = e.currentTarget;
+      // "Didn't go" asks for a second tap, so a slip of the thumb doesn't cost the streak
+      if (r.key === "choked" && !btn.classList.contains("armed")) {
+        btn.classList.add("armed");
+        btn.firstChild.textContent = "Tap again to confirm";
+        setTimeout(() => { if (btn.isConnected && !btn.disabled) { btn.classList.remove("armed"); btn.firstChild.textContent = r.label; } }, 4000);
+        return;
+      }
+      btn.parentElement.querySelectorAll("button").forEach(b => (b.disabled = true));
       const delta = await resolveAttempt(attempt, r.key);
       if (r.key === "choked") await chokeModal(delta);
       card.classList.remove("is-up");

@@ -73,7 +73,7 @@ async function render() {
     route();
     sb.rpc("touch").then(() => {}, () => {});
     await acceptInvite();
-    if (!state.me.is_admin && !state.me.onboarded) setTimeout(startTutorial, 400);
+    if (!state.me.is_admin && !introDone()) setTimeout(startTutorial, 400);
   } catch (err) {
     showScreen("auth");
     el("auth-msg").textContent = errorText(err);

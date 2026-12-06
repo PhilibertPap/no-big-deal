@@ -93,14 +93,17 @@ function handFan(now, S, withWarmup, triedToday) {
   };
   const mainLabel = triedToday ? "Try again" : S.testing ? "Chapter test" : "Today's card";
   return [
+    // With a warm-up: the warm-up is the big card in front, today's card waits behind (not clickable yet)
     h("div", { class: `story-fan${withWarmup ? "" : " single"}` },
-      withWarmup ? h("button", { class: "fan-card fan-warm", onclick: tap(drawWarm), "aria-label": "Flip the warm-up" },
-        h("span", { class: "fan-back alt" }, logoMark(), h("b", {}, "Warm-up"))) : null,
-      h("button", { class: "fan-card fan-main", onclick: tap(drawMain), "aria-label": `Flip ${mainLabel.toLowerCase()}` },
+      withWarmup ? h("div", { class: "fan-card fan-waiting", "aria-hidden": "true" },
+        h("span", { class: "fan-back alt" }, logoMark(), h("b", {}, mainLabel), h("small", {}, "after the warm-up"))) : null,
+      withWarmup ? h("button", { class: "fan-card fan-front", onclick: tap(drawWarm), "aria-label": "Flip the warm-up" },
+        h("span", { class: "fan-back" }, logoMark(), h("b", {}, "Warm-up")))
+        : h("button", { class: "fan-card fan-front", onclick: tap(drawMain), "aria-label": `Flip ${mainLabel.toLowerCase()}` },
         h("span", { class: "fan-back" }, logoMark(), h("b", {}, mainLabel)))),
     h("p", { class: "center fan-caption" },
       withWarmup ? [h("b", {}, "Warm-up first"), ", then today's card."] : S.testing ? "Do it and you skip to the next chapter." : "Your card for today.",
-      h("br"), h("span", { class: "muted small" }, "Tap a card to flip it.")),
+      h("br"), h("span", { class: "muted small" }, withWarmup ? "Tap the warm-up to flip it." : "Tap the card to flip it.")),
     withWarmup ? h("p", { class: "center" }, h("button", { class: "link-btn", onclick: () => { skipWarmup(now); renderToday(); } }, "Skip the warm-up")) : null,
     S.testing && !triedToday ? h("p", { class: "center" }, h("button", { class: "link-btn", onclick: () => { setTest(now, null); renderToday(); } }, "Cancel the test")) : null,
   ];

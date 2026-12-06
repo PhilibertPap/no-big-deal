@@ -326,7 +326,10 @@ th { color: var(--muted); font-weight: 700; }
 .guess-q { font-weight: 700; margin: 0 0 0.5rem; }
 .guess .chip { padding: 0.4rem 0.75rem; background: var(--surface-2); }
 .guess .chip.active { background: var(--accent); color: var(--on-accent); }
-.btn-choked { grid-column: 1 / -1; color: var(--muted) !important; background: transparent !important; border: none !important; font-weight: 400; text-decoration: underline; text-underline-offset: 3px; padding: 0.4rem !important; }
+.actions .btn-choked { grid-column: 1 / -1; margin-top: 0.7rem; color: var(--muted); background: transparent; border: 1.5px solid var(--line); font-weight: 700; padding: 0.7rem 1rem; }
+.actions .btn-choked:hover { filter: none; color: var(--fg); border-color: var(--faint); }
+.actions .btn-choked.armed { color: var(--error); border-color: var(--error); }
+.actions .btn-choked small { opacity: 0.7; }
 
 /* ---------- story (today) ---------- */
 .story-head { margin: 0.25rem auto 0; max-width: 260px; }
@@ -703,12 +706,12 @@ h1.story-day { font-family: var(--display); font-weight: var(--display-weight); 
 .story-fan { position: relative; max-width: 360px; height: 360px; margin: 1.2rem auto 0; }
 .fan-card { position: absolute; padding: 0; border: none; background: none; border-radius: 14px; aspect-ratio: 5 / 7; transition: transform 0.2s; }
 .fan-card:hover { filter: none; }
-.fan-warm { left: 4%; top: 46px; width: 46%; transform: rotate(-8deg); }
-.fan-main { right: 4%; top: 0; width: 58%; transform: rotate(5deg); }
-.story-fan.single .fan-main { right: auto; left: 50%; width: 62%; transform: translateX(-50%) rotate(-2deg); }
-.fan-warm:hover { transform: rotate(-8deg) translateY(-6px); }
-.fan-main:hover { transform: rotate(5deg) translateY(-6px); }
-.story-fan.single .fan-main:hover { transform: translateX(-50%) rotate(-2deg) translateY(-6px); }
+.fan-waiting { left: 3%; top: 50px; width: 44%; transform: rotate(-9deg); opacity: 0.85; cursor: default; }
+.fan-front { right: 4%; top: 0; width: 60%; transform: rotate(4deg); z-index: 1; }
+.story-fan.single .fan-front { right: auto; left: 50%; width: 62%; transform: translateX(-50%) rotate(-2deg); }
+.fan-front:hover { transform: rotate(4deg) translateY(-6px); }
+.story-fan.single .fan-front:hover { transform: translateX(-50%) rotate(-2deg) translateY(-6px); }
+.fan-back small { font-size: 0.75rem; font-weight: 400; }
 .fan-back { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.6rem; height: 100%; border-radius: 14px;
   background-color: var(--card-back); color: var(--card-back-fg); background-image: repeating-linear-gradient(45deg, rgba(255,255,255,0.08) 0 2px, transparent 2px 12px); }
 .fan-back::after { content: ""; position: absolute; inset: 9px; border: 2px solid var(--card-back-line); border-radius: 9px; }
@@ -750,12 +753,13 @@ h1.story-day { font-family: var(--display); font-weight: var(--display-weight); 
 /* journal: one paper ticket per day (Idée 1.G) */
 .ticket { position: relative; max-width: 380px; margin: 0.8rem auto 1.2rem; background: var(--paper); color: var(--paper-ink); border-radius: 6px; padding: 0.9rem 1rem 0.8rem; transform: rotate(-1deg); }
 .ticket.tilt-r { transform: rotate(0.8deg); }
-.ticket::before, .ticket::after { content: ""; position: absolute; top: 2.6rem; width: 14px; height: 14px; border-radius: 50%; background: var(--bg); }
-.ticket::before { left: -7px; } .ticket::after { right: -7px; }
-.ticket-head { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 0.55rem; border-bottom: 1.5px dashed var(--paper-line); }
+/* a hand on a score sheet: suit band on top, ruled lines */
+.ticket { border-top: 6px solid var(--accent); }
+.ticket::after { content: "♠"; position: absolute; right: 0.8rem; bottom: 0.4rem; font-size: 0.9rem; color: var(--paper-line); }
+.ticket-head { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 0.55rem; border-bottom: 2px solid var(--paper-ink); }
 .ticket-head b { font-family: var(--display); font-weight: var(--display-weight); font-size: 1.1rem; }
 .ticket-head span { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; color: var(--paper-muted); }
-.ticket-line { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; padding: 0.55rem 0; border-bottom: 1px dashed var(--paper-line); }
+.ticket-line { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; padding: 0.55rem 0; border-bottom: 1px solid var(--paper-line); }
 .ticket-what { display: flex; flex-direction: column; align-items: flex-start; background: none; border: none; padding: 0; color: inherit; text-align: left; font-weight: 400; min-width: 0; }
 .ticket-what:hover { filter: none; text-decoration: underline; }
 .ticket-kind { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.06em; color: var(--paper-muted); }
@@ -764,7 +768,7 @@ h1.story-day { font-family: var(--display); font-weight: var(--display-weight); 
 .ticket-res { display: flex; align-items: center; gap: 0.5rem; flex: none; }
 .ticket-pts { font-family: var(--display); font-weight: var(--display-weight); min-width: 3.2rem; text-align: right; }
 .ticket-total { display: flex; justify-content: space-between; padding: 0.55rem 0 0.1rem; font-family: var(--display); font-weight: var(--display-weight); font-size: 1.1rem; }
-.ticket-note { margin-top: 0.6rem; padding-top: 0.6rem; border-top: 1.5px dashed var(--paper-line); }
+.ticket-note { margin-top: 0.6rem; padding-top: 0.6rem; border-top: 2px solid var(--paper-ink); }
 .ticket-note p { margin: 0 0 0.3rem; font-size: 0.95rem; }
 .ticket-shared { font-size: 0.75rem; color: var(--paper-muted); }
 .ticket-empty { color: var(--paper-muted); font-size: 0.9rem; margin: 0.6rem 0 0; }
@@ -794,3 +798,5 @@ nav.tabbar a[href="#today"] { --accent: var(--sec-story); }
 nav.tabbar a[href="#play"] { --accent: var(--sec-side); }
 nav.tabbar a[href="#journal"] { --accent: var(--sec-journal); }
 nav.tabbar a[href="#team"] { --accent: var(--sec-team); }
+.fan-waiting .fan-back { align-items: flex-start; justify-content: flex-start; padding: 26% 0 0 13%; gap: 0.35rem; text-align: left; }
+.fan-waiting .fan-back svg { width: 34px; height: 34px; }

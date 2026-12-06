@@ -1,4 +1,4 @@
-// Journal (Idée 1.G): each day is a paper ticket: the cards played (stamped, with points and guesses), the total,
+// Journal (Idée 1.G): each day is a hand (a round of the card game), on a score sheet: the cards played (stamped, with points and guesses), the total,
 // and that day's lines. Today's ticket sits on top with the composer.
 async function renderJournal() {
   const today = Game.today();
@@ -49,7 +49,7 @@ async function renderJournal() {
 
 const isPublicLabel = publish => (publish.checked && !publish.disabled ? "Share" : "Save");
 
-// Ticket number = rank of the day among the days you played
+// Hand number = rank of the day among the days you played
 function ticketNumber(day) {
   const days = [...new Set(state.attempts.filter(a => a.result).map(a => a.day))].sort();
   const i = days.indexOf(day);
@@ -75,7 +75,7 @@ function dayTicket(day, entries = []) {
   return h("article", { class: `ticket${n % 2 ? "" : " tilt-r"}` },
     h("div", { class: "ticket-head" },
       h("b", {}, fmtDay(day, { weekday: "short", day: "numeric", month: "short" })),
-      h("span", {}, `TICKET Nº ${String(n).padStart(3, "0")}`)),
+      h("span", {}, `HAND Nº ${String(n).padStart(3, "0")}`)),
     played.length ? played.map(ticketLine) : h("p", { class: "ticket-empty" }, day === Game.today() ? "No card played yet today." : "No card played."),
     played.length ? h("div", { class: "ticket-total" }, h("span", {}, "Total"), h("span", {}, fmtPts(total))) : null,
     entries.map(e => h("div", { class: "ticket-note" },
@@ -98,11 +98,11 @@ function showCard(a) {
   document.body.append(overlay);
 }
 
-// Every past day with a journal entry or a card played, newest first, as tickets
+// Every past day with a journal entry or a card played, newest first, as hands
 function timeline(entries) {
   const days = [...new Set([...entries.map(e => e.day), ...state.attempts.filter(a => a.result).map(a => a.day)])]
     .filter(d => d !== Game.today()).sort().reverse();
-  if (!days.length) return h("p", { class: "muted center empty-state" }, "Your past days will show up here, one ticket per day.");
+  if (!days.length) return h("p", { class: "muted center empty-state" }, "Your past days will show up here, one hand per day.");
   return h("section", { class: "timeline tickets" },
     h("h3", {}, "Past days"),
     days.map(day => dayTicket(day, entries.filter(e => e.day === day))));
