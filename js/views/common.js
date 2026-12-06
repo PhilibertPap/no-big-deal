@@ -53,6 +53,8 @@ const pageHead = (title, sub) => h("div", { class: "page-head" },
 const ICONS = {
   flame: '<path d="M12 3c.8 2.9 4.5 4.6 4.5 9a4.5 4.5 0 0 1-9 0c0-1.8.8-3.1 1.8-4 .2 1.5 1 2.4 2.2 2.4C11.5 7.6 11 5.4 12 3z"/>',
   diamond: '<path d="M12 3.5l6 8.5-6 8.5-6-8.5z"/>',
+  back: '<path d="M15 5l-7 7 7 7"/>',
+  send: '<path d="M4 12l16-8-6 16-2.5-6.5z"/><path d="M11.5 13.5L20 4"/>',
 };
 function icon(name) {
   const ns = "http://www.w3.org/2000/svg";
@@ -87,6 +89,35 @@ function fmtAgo(iso) {
   return new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 }
 
-const avatar = (name, mine = false) => h("div", { class: `avatar-sm${mine ? " mine" : ""}`, "aria-hidden": "true" }, name[0].toUpperCase());
+// One muted colour per player (until profile photos), as in WhatsApp: avatar background and name
+const HUES = [8, 30, 50, 140, 172, 198, 222, 255, 285, 325];
+const hueOf = name => { let x = 0; for (const ch of name) x = (x * 31 + ch.charCodeAt(0)) >>> 0; return HUES[x % HUES.length]; };
+const avatar = (name, mine = false) => h("div", { class: `avatar-sm${mine ? " mine" : ""}`, style: `--h:${hueOf(name)}`, "aria-hidden": "true" }, name[0].toUpperCase());
+const nameEl = name => h("strong", { class: "uname", style: `--h:${hueOf(name)}` }, name);
+
+// Dealer moves: small cards arrive from a corner (once per session for each key); stamps slam down once
+const dealtOnce = new Set();
+const reduceMotion = () => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (_) { return false; } };
+const DEAL_FROM = () => ({ x: window.innerWidth + 60, y: -80 });   // the dealer sits top right, off screen
+function dealIn(items, from = DEAL_FROM()) {
+  const fresh = items.filter(([key, e]) => e && !dealtOnce.has(key));
+  fresh.forEach(([key]) => dealtOnce.add(key));
+  if (!fresh.length || reduceMotion()) return;
+  fresh.forEach(([, e], i) => {
+    const r = e.getBoundingClientRect();
+    e.style.setProperty("--dx", `${from.x - (r.left + r.width / 2)}px`);
+    e.style.setProperty("--dy", `${from.y - (r.top + r.height / 2)}px`);
+    e.style.setProperty("--i", i);
+    e.classList.add("dealing");
+    e.addEventListener("animationend", () => e.classList.remove("dealing"), { once: true });
+  });
+}
+function slamOnce(key, e) {
+  if (!e || dealtOnce.has(key)) return;
+  dealtOnce.add(key);
+  if (reduceMotion()) return;
+  e.classList.add("slam");
+  e.addEventListener("animationend", () => e.classList.remove("slam"), { once: true });
+}
 
 const tag = (isPublic, on = "Public", off = "Private") => h("span", { class: `tag${isPublic ? " tag-public" : ""}` }, isPublic ? on : off);

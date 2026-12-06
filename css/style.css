@@ -244,7 +244,6 @@ th { color: var(--muted); font-weight: 700; }
 .avatar, .avatar-sm { display: flex; align-items: center; justify-content: center; border-radius: 50%; font-family: var(--display); flex: none; }
 .avatar { width: 48px; height: 48px; background: var(--fg); color: var(--bg); font-size: 1.3rem; }
 .avatar-sm { width: 36px; height: 36px; background: var(--surface-3); color: var(--fg); font-size: 0.95rem; border: none; }
-.avatar-sm.mine { background: var(--accent); color: var(--on-accent); }
 .avatar-lg { width: 72px; height: 72px; font-size: 1.9rem; margin-bottom: 0.5rem; }
 .avatar-wrap { position: relative; display: inline-flex; }
 .online { position: absolute; right: -1px; bottom: -1px; width: 11px; height: 11px; border-radius: 50%; background: var(--green); border: 2px solid var(--surface); }
@@ -800,3 +799,54 @@ nav.tabbar a[href="#journal"] { --accent: var(--sec-journal); }
 nav.tabbar a[href="#team"] { --accent: var(--sec-team); }
 .fan-waiting .fan-back { align-items: flex-start; justify-content: flex-start; padding: 26% 0 0 13%; gap: 0.35rem; text-align: left; }
 .fan-waiting .fan-back svg { width: 34px; height: 34px; }
+
+/* player colours: muted, one hue per name (avatar + name) */
+:root { --name-s: 42%; --name-l: 72%; --av-s: 20%; --av-l: 28%; }
+[data-theme="passport"] { --name-s: 45%; --name-l: 34%; --av-s: 30%; --av-l: 84%; }
+.avatar-sm { background: hsl(var(--h, 222) var(--av-s) var(--av-l)); color: hsl(var(--h, 222) var(--name-s) var(--name-l)); }
+.uname { color: hsl(var(--h, 222) var(--name-s) var(--name-l)); font-weight: 700; }
+.post-who { display: flex; flex-direction: column; min-width: 0; }
+.post-sub { font-size: 0.8rem; color: var(--muted); }
+.faint { color: var(--faint); }
+.reply-peek { display: block; width: 100%; text-align: left; margin-top: 0.6rem; padding: 0.5rem 0.7rem; background: var(--surface-2); border: none; border-radius: var(--r-sm); color: var(--fg); font: inherit; font-weight: 400; font-size: 0.88rem; cursor: pointer; }
+.reply-peek:hover { filter: none; background: var(--surface-3); }
+.peek-line { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.peek-more { display: block; color: var(--muted); font-size: 0.8rem; margin-top: 0.15rem; }
+
+/* replies: a full-page chat */
+body.chat-open { overflow: hidden; }
+.chat { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; background: var(--bg-image), var(--bg); }
+.chat-head { display: flex; align-items: center; gap: 0.6rem; padding: 0.6rem 0.8rem; background: var(--surface); border-bottom: 1px solid var(--line); }
+.chat-head > div:last-child { display: flex; flex-direction: column; min-width: 0; }
+.chat-back { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; color: var(--fg); background: none; }
+.chat-back svg { width: 24px; height: 24px; }
+.chat-list { flex: 1; overflow-y: auto; padding: 1rem 0.8rem; display: flex; flex-direction: column; gap: 0.45rem; max-width: 640px; width: 100%; margin: 0 auto; box-sizing: border-box; }
+.chat-origin { overflow: hidden; background: var(--surface); border-radius: var(--r-lg); padding: 0.8rem 0.9rem; margin-bottom: 0.6rem; }
+.chat-origin p { margin: 0.3rem 0; }
+.bubble { max-width: 82%; align-self: flex-start; background: var(--surface-2); border-radius: 14px 14px 14px 4px; padding: 0.45rem 0.7rem 0.35rem; }
+.bubble.mine { align-self: flex-end; background: var(--surface-3); border-radius: 14px 14px 4px 14px; }
+.bubble .uname { font-size: 0.8rem; }
+.bubble p { margin: 0.1rem 0; font-size: 0.95rem; }
+.bubble-foot { display: flex; gap: 0.6rem; justify-content: flex-end; font-size: 0.7rem; color: var(--faint); }
+.bubble-del { background: none; border: none; padding: 0; color: var(--faint); font: inherit; font-weight: 400; text-decoration: underline; cursor: pointer; }
+.chat-empty { text-align: center; color: var(--muted); margin-top: 1.5rem; }
+.chat-bar { display: flex; align-items: flex-end; gap: 0.5rem; padding: 0.6rem 0.8rem calc(0.6rem + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--line); }
+.chat-bar textarea { flex: 1; resize: none; min-height: 42px; max-height: 130px; border-radius: 21px; padding: 0.6rem 0.9rem; margin: 0; }
+.chat-send { width: 42px; height: 42px; flex: none; border-radius: 50%; padding: 0; display: flex; align-items: center; justify-content: center; background: var(--fg); color: var(--bg); }
+.chat-send svg { width: 20px; height: 20px; }
+
+/* dealer moves */
+@keyframes deal-in {
+  from { translate: var(--dx, 60vw) var(--dy, -60vh); rotate: 28deg; opacity: 0; }
+  15% { opacity: 1; }
+  to { translate: 0 0; rotate: 0deg; opacity: 1; }
+}
+.dealing { animation: deal-in 0.5s cubic-bezier(0.2, 0.75, 0.25, 1) both; animation-delay: calc(var(--i, 0) * 160ms); }
+@keyframes slam {
+  0% { scale: 2.4; rotate: -12deg; opacity: 0; }
+  55% { scale: 0.9; opacity: 1; }
+  100% { scale: 1; rotate: 0deg; opacity: 1; }
+}
+.slam { animation: slam 0.32s cubic-bezier(0.3, 1.3, 0.5, 1) 0.2s both; }
+@media (prefers-reduced-motion: reduce) { .dealing, .slam { animation: none; } }
+.chat-head .chat-back { position: static; order: -1; margin: 0; }

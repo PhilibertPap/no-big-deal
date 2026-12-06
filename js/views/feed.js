@@ -1,7 +1,6 @@
 // Shared journal entries as posts, with reactions and collapsible replies.
 // Players see their team's entries (RLS), the admin sees every shared entry.
 const REACTIONS = [{ kind: "thumbs", emoji: "👍" }, { kind: "strong", emoji: "💪" }];
-const openThreads = new Set();
 
 const rerender = () => route();
 
@@ -82,51 +81,104 @@ function postCard(dayAttempts) {
     more ? h("span", { class: "post-card-more" }, "+ more") : null);
 }
 
+// Where the player was with that day's card: "Chapter 2 · Day 3", "Side quest · Café"
+function whereLabel(dayAttempts) {
+  const { card } = Game.dailyCard(dayAttempts);
+  if (!card) return null;
+  const c = cardFor(card);
+  if (c.mode === "story" && c.week && c.day) return `Chapter ${c.week} · Day ${c.day}`;
+  if (c.mode === "intake") return "First card";
+  if (c.mode === "sunday") return "Sunday card";
+  if (c.place) return `Side quest · ${PLACE_LABEL[c.place]}`;
+  return null;
+}
+const postSub = (e, dayAttempts) => [whereLabel(dayAttempts), fmtDay(e.day, { day: "numeric", month: "short" })].filter(Boolean).join(" · ");
+
 function post(e, dayAttempts) {
   const mine = e.user_id === state.me.id;
   const admin = state.me.is_admin;
   const replies = [...e.replies].sort((a, b) => a.created_at.localeCompare(b.created_at));
-  const open = openThreads.has(e.id);
-  const input = h("input", { placeholder: "Write a reply…", maxlength: 500 });
-
-  const thread = h("div", { class: "thread", hidden: !open },
-    replies.map(r => h("div", { class: "reply" },
-      avatar(r.author.username, r.author.username === state.me.username),
-      admin || r.author.username === state.me.username
-        ? deleteBtn("Delete reply", "reply", () => q(sb.from("replies").delete().eq("id", r.id))) : null,
-      h("div", {},
-        h("div", { class: "reply-head" }, h("strong", {}, r.author.username), h("span", { class: "muted small" }, fmtAgo(r.created_at))),
-        h("p", {}, r.body)))),
-    h("form", {
-      class: "reply-form",
-      onsubmit: async ev => {
-        ev.preventDefault();
-        if (!input.value.trim()) return;
-        await q(sb.from("replies").insert({ recap_id: e.id, body: input.value.trim() }));
-        openThreads.add(e.id);
-        rerender();
-      },
-    }, input, h("button", { class: "small" }, "Send")));
-
-  const toggle = h("button", {
-    class: "pill",
-    onclick: () => {
-      const nowOpen = thread.hidden;
-      thread.hidden = !nowOpen;
-      nowOpen ? openThreads.add(e.id) : openThreads.delete(e.id);
-      if (nowOpen) input.focus();
-    },
-  }, "💬", h("span", { class: "num" }, replies.length ? String(replies.length) : "Reply"));
+  const last = replies[replies.length - 1];
+  const open = () => openChat(e, dayAttempts);
+  const talk = h("button", { class: "pill", onclick: open, "aria-label": "Open the replies" },
+    "💬", h("span", { class: "num" }, replies.length ? String(replies.length) : "Reply"));
 
   return h("article", { class: "post" },
     h("header", { class: "post-head" },
       avatar(e.author.username, mine),
-      h("div", {},
-        h("strong", {}, e.author.username),
-        h("span", { class: "muted small" }, ` · ${fmtDay(e.day, { day: "numeric", month: "short" })} · ${fmtAgo(e.created_at)}`)),
+      h("div", { class: "post-who" },
+        nameEl(e.author.username),
+        h("span", { class: "post-sub" }, postSub(e, dayAttempts), h("span", { class: "faint" }, ` · ${fmtAgo(e.created_at)}`))),
       admin ? deleteBtn("Delete post", "post (and its replies)", () => q(sb.from("recaps").delete().eq("id", e.id))) : null),
     postCard(dayAttempts),
     h("p", { class: "post-body pre" }, e.body),
-    h("div", { class: "post-actions" }, reactionPills(e), toggle),
-    thread);
+    h("div", { class: "post-actions" }, reactionPills(e), talk),
+    last ? h("button", { class: "reply-peek", onclick: open },
+      h("span", { class: "peek-line" }, nameEl(last.author.username), h("span", {}, ` ${last.body}`)),
+      replies.length > 1 ? h("span", { class: "peek-more" }, `See all ${replies.length} replies`) : null) : null);
+}
+
+// Replies as a full-page conversation (like a chat app). Back button / phone back closes it.
+function openChat(e, dayAttempts) {
+  const admin = state.me.is_admin;
+  let changed = false;
+  const list = h("div", { class: "chat-list" });
+  const input = h("textarea", { rows: 1, placeholder: "Message", maxlength: 500, "aria-label": "Message" });
+  const grow = () => { input.style.height = "auto"; input.style.height = `${Math.min(input.scrollHeight, 130)}px`; };
+  input.addEventListener("input", grow);
+
+  const send = async () => {
+    const body = input.value.trim();
+    if (!body) return input.focus();
+    input.value = ""; grow();
+    try { await q(sb.from("replies").insert({ recap_id: e.id, body })); changed = true; await load(); }
+    catch (err) { input.value = body; alert(errorText(err)); }
+  };
+  input.addEventListener("keydown", ev => { if (ev.key === "Enter" && !ev.shiftKey && matchMedia("(pointer: fine)").matches) { ev.preventDefault(); send(); } });
+
+  const bubble = r => {
+    const me = r.author.username === state.me.username;
+    return h("div", { class: `bubble${me ? " mine" : ""}` },
+      me ? null : nameEl(r.author.username),
+      h("p", { class: "pre" }, r.body),
+      h("span", { class: "bubble-foot" },
+        new Date(r.created_at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }),
+        me || admin ? h("button", { class: "bubble-del", "aria-label": "Delete reply", onclick: async () => {
+          if (!confirm("Delete this reply?")) return;
+          try { await q(sb.from("replies").delete().eq("id", r.id)); changed = true; await load(); } catch (err) { alert(errorText(err)); }
+        } }, "Delete") : null));
+  };
+  const load = async () => {
+    const replies = await q(sb.from("replies").select("id, body, created_at, author:profiles!replies_user_id_fkey(username)")
+      .eq("recap_id", e.id).order("created_at"));
+    mount(list,
+      h("div", { class: "chat-origin" },
+        postCard(dayAttempts),
+        nameEl(e.author.username),
+        h("p", { class: "pre" }, e.body),
+        h("span", { class: "bubble-foot" }, postSub(e, dayAttempts))),
+      replies.length ? replies.map(bubble) : h("p", { class: "chat-empty" }, "No reply yet. Say something nice."));
+    list.scrollTop = list.scrollHeight;
+  };
+
+  const root = h("div", { class: "chat", role: "dialog", "aria-modal": "true", "aria-label": `Replies to ${e.author.username}` },
+    h("header", { class: "chat-head" },
+      h("button", { class: "icon-btn chat-back", "aria-label": "Back", onclick: () => history.back() }, icon("back")),
+      avatar(e.author.username, e.user_id === state.me.id),
+      h("div", {}, nameEl(e.author.username), h("span", { class: "post-sub" }, postSub(e, dayAttempts)))),
+    list,
+    h("form", { class: "chat-bar", onsubmit: ev => { ev.preventDefault(); send(); } },
+      input, h("button", { class: "chat-send", "aria-label": "Send" }, icon("send"))));
+
+  const close = () => {
+    window.removeEventListener("popstate", close);
+    root.remove();
+    document.body.classList.remove("chat-open");
+    if (changed) rerender();
+  };
+  history.pushState({ chat: e.id }, "");
+  window.addEventListener("popstate", close);
+  document.body.append(root);
+  document.body.classList.add("chat-open");
+  load().catch(err => mount(list, h("p", { class: "msg" }, errorText(err))));
 }

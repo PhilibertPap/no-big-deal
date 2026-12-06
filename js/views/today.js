@@ -174,4 +174,10 @@ async function renderToday() {
     doneStory.length ? null : statusLine(now),
     main,
     h("details", { class: "story-stats" }, h("summary", {}, "Your stats"), analyticsTabs()));
+  const v = el("view-today");
+  dealIn([[`fan:${now}:${canWarm}:main`, v.querySelector(".fan-waiting") || v.querySelector(".fan-front")],
+          [`fan:${now}:${canWarm}:front`, v.querySelector(".fan-waiting") ? v.querySelector(".fan-front") : null]]);
+  const last = doneStory[doneStory.length - 1];
+  if (last) { slamOnce(`stamp:${last.id}`, v.querySelector(".collected-stamp .stamp")); slamOnce(`slot:${last.id}`, v.querySelector(".ch-slot.today .stamp")); }
+  if (warmPlayed) slamOnce(`stamp:${warmPlayed.id}`, v.querySelector(".mini-played .stamp"));
 }

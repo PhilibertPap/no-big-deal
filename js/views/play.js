@@ -94,7 +94,7 @@ function handView(cards) {
     const rot = fan[i] ?? 0;
     const left = n === 1 ? 36 : n === 2 ? [19, 53][i] : [6, 36, 66][i];
     const style = `left:${left}%; top:${on ? 0 : Math.abs(rot) * 2 + 10}px; transform: rotate(${rot}deg)`;
-    return h("button", { class: `mini-card${up ? ` suit-${d}` : " back"}${on ? " on" : ""}`, style, role: "listitem",
+    return h("button", { class: `mini-card${up ? ` suit-${d}` : " back"}${on ? " on" : ""}`, style, role: "listitem", "data-id": a.id,
       onclick: () => { openId = a.id; renderPlay(); }, "aria-label": up ? `${c.title}, level ${d}` : `Card face down, ${PLACE_LABEL[c.place] || "side quest"}` },
       up ? [h("i", { class: "mini-band" }), h("span", { class: "mini-corner" }, h("b", {}, String(d)), h("span", {}, SUITS[d].symbol)),
             h("span", { class: "mini-title" }, c.title)] : h("span", { class: "mini-corner" }, "?"),
@@ -134,4 +134,5 @@ async function renderPlay() {
     h("p", { class: "muted small center" }, dayNote(todays.filter(Game.isDone).length)),
     cards.length ? handView(cards) : setupPanel(),
     resultList(todays));
+  dealIn([...document.querySelectorAll("#view-play .hand-fan .mini-card")].map(e => [`sq:${e.dataset.id}`, e]));
 }
